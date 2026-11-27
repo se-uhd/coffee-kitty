@@ -1,6 +1,18 @@
 {
   "description": "The hook of code-slop checks a new commit, an edited file, and the changed tests at the end of a turn.",
   "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$root/.claude/hooks/code-slop-hook.sh\" ] || exit 0; exec sh \"$root/.claude/hooks/code-slop-hook.sh\"",
+            "timeout": 120,
+            "statusMessage": "Recording the state of the session for the checks of code-slop"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Bash|apply_patch",

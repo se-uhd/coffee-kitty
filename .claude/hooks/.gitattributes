@@ -1,0 +1,3 @@
+# Written by code-slop vendor: sh runs these scripts only with LF line endings.
+code-slop-hook.sh text eol=lf
+code-slop.sh text eol=lf

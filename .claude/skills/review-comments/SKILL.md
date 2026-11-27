@@ -1,6 +1,6 @@
 ---
 name: review-comments
-description: Review the comments and doc comments of a repository, or of the files that a change touches, against the comment catalog of code-slop. Finds comments that narrate or restate the code, explanations that belong in a decision record, pointers to missing records, doc comments that are too long or document private code, missing contracts, filler phrases, and markers of unfinished work. Use when the user asks to review, audit, or clean up the comments of a repository or a change, or runs `/code-slop:review-comments`. Runs `check-comments` and the native tools that the language profiles name, judges the rest against the catalog, and writes `code-slop-report.md`. Covers Kotlin, Go, TypeScript and JavaScript, Swift, shell, Lua, Python, and AppleScript.
+description: Review the comments and doc comments of a repository, or of the files that a change touches, against the comment catalog of code-slop. Finds comments that narrate or restate the code, explanations that belong in a decision record, pointers to missing records, doc comments that are too long or document private code, missing contracts, filler phrases, and markers of unfinished work. Use when the user asks to review, audit, or clean up the comments of a repository or a change, or runs `/code-slop:review-comments`. Runs `check-comments` and the native tools that the language profiles name, judges the rest against the catalog, and writes `build/code-slop/review-comments.md`. Covers Kotlin, Go, TypeScript and JavaScript, Swift, shell, Lua, Python, and AppleScript.
 license: MIT
 metadata:
   version: "2026-11"
@@ -34,7 +34,7 @@ guide.
 
 - No argument: the whole repository at the working directory.
 - `--diff [<base>]`: only the comments in the lines that differ from `<base>` (default `HEAD`), plus the untracked
-  files of `git ls-files --others --exclude-standard`.
+  files of `git -c core.quotePath=false ls-files --others --exclude-standard`, which prints a non-ASCII name as it is.
 - Paths: only these files or folders.
 
 ## Workflow
@@ -48,8 +48,8 @@ guide.
 2. **Deterministic checks.** Run `check-comments` with the paths of the scope. For a language whose profile names a
    native tool, run that tool as the repository runs it, such as `gradle detekt` for Kotlin with the rule set
    `code-slop-comments`, and read its report. Every finding is a finding unless you show that the check is wrong,
-   which you report as a false positive with the reason. A comment with `code-slop: allow <ID> <reason>` is exempt;
-   check that the reason holds.
+   which you report as a false positive with the reason. The escape hatch `code-slop: allow <ID> <reason>` exempts
+   only the rules that it names and no comment rule; check that its reason holds.
 
 3. **Judgment.** Read each remaining comment with the code around it, and apply the rules whose detection class is
    `judgment` or that no tool of the repository checks:
@@ -66,7 +66,8 @@ guide.
    Apply each rule as a diagnostic, not as a word match. Keep a comment that states what the code cannot, and say so
    under accepted cases.
 
-4. **Report.** Write `code-slop-report.md` in the root, with these sections:
+4. **Report.** Write `build/code-slop/review-comments.md` below the root. Git and the Markdown checks of a build ignore
+   `build/`, so the report stays out of both. Do not commit it. The report has these sections:
    - Scope: the repository, the commit, the languages, the policy of the repository, and the version of code-slop.
    - Findings: one table per rule with the columns Location (`path:line`), Quote, Why it is a problem, and Fix. A
      finding of a tool names the tool.

@@ -1,6 +1,6 @@
 ---
 name: review-tests-diff
-description: Review only the tests that a change adds or modifies, and the production code that it changes, for tests that cannot fail, tests coupled to implementation details, and tests that the change weakens. Use when the user has uncommitted changes or a branch and asks to check the tests of the change, such as "review the tests I just wrote", "did the agent fake the tests", or `/code-slop:review-tests-diff`. Uses the test catalog of `/code-slop:review-tests`, adds the rules of a diff (an expected value that changes together with the code, a weakened test), confirms the strongest findings in a scratch worktree, and writes `code-slop-report.md`.
+description: Review only the tests that a change adds or modifies, and the production code that it changes, for tests that cannot fail, tests coupled to implementation details, and tests that the change weakens. Use when the user has uncommitted changes or a branch and asks to check the tests of the change, such as "review the tests I just wrote", "did the agent fake the tests", or `/code-slop:review-tests-diff`. Uses the test catalog of `/code-slop:review-tests`, adds the rules of a diff (an expected value that changes together with the code, a weakened test), confirms the strongest findings in a scratch worktree, and writes `build/code-slop/review-tests-diff.md`.
 license: MIT
 metadata:
   version: "2026-11"
@@ -27,11 +27,12 @@ Git repository, stop and suggest `/code-slop:review-tests`.
 
 ## Workflow
 
-1. **Diff.** Run `git diff <base> --stat` and `git diff <base>`, and add the files of
-   `git ls-files --others --exclude-standard`. Split the changed files into test files and production files:
-   `scan-tests --list <changed files>` prints the test files among them, by the patterns of the language adapters
-   and the `[tests]` table of the configuration. Without changed test files and without changed production code,
-   write a report that says so and stop.
+1. **Diff.** Run `git -c core.quotePath=false diff <base> --stat` and `git diff <base>`, and add the files of
+   `git -c core.quotePath=false ls-files --others --exclude-standard`. Without `core.quotePath=false`, Git prints a
+   name with a non-ASCII character in C quotes, such as `"\303\204Test.kt"` for `ÄTest.kt`. Split the changed files
+   into test files and production files: `scan-tests --list <changed files>` prints the test files among them, by the
+   patterns of the language adapters and the `[tests]` table of the configuration. Without changed test files and
+   without changed production code, write a report that says so and stop.
 
 2. **Scanner.** Run `scan-tests --candidates <changed test files>`. It prints the errors on stderr and the candidates
    on stdout. Every error is a finding unless you show that the scanner is wrong. Judge each candidate as in
@@ -52,8 +53,8 @@ Git repository, stop and suggest `/code-slop:review-tests`.
    the changed files into the worktree), revert or break each changed production line that a new test claims to
    check, run the new test, and record whether it fails. A test that still passes is a T finding.
 
-6. **Report.** Write `code-slop-report.md` with the template, with the base in the scope section and the A findings
-   in a table of their own. Add the report to `.gitignore` if it is missing there, and do not commit it.
+6. **Report.** Write `build/code-slop/review-tests-diff.md` with the template, with the base in the scope section and
+   the A findings in a table of their own. Git and the Markdown checks ignore `build/`. Do not commit the report.
 
 7. **Stop.** Do not change the tests. Give the user the path of the report, the counts, and the most important
    findings.

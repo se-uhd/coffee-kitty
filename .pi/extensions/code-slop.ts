@@ -1,23 +1,26 @@
 /**
- * Runs the hook of code-slop in pi: after each bash, edit, and write call, and before pi ends a run. It passes an event
- * of the form of Claude Code to the launcher code-slop-hook.sh, as .claude/settings.json and .codex/hooks.json do for
- * Claude Code and Codex.
+ * Runs the hook of code-slop in pi: on input, after each bash, powershell, edit, and write call, and before pi ends a
+ * run. It passes an event of the form of Claude Code to the launcher code-slop-hook.sh, as .claude/settings.json and
+ * .codex/hooks.json do for Claude Code and Codex.
  *
  * - After a tool call, violations (exit code 2) are appended to the tool result, which is then marked as an error, and
  *   notes (additionalContext on stdout) are appended without the mark.
  * - Before pi ends a run, a block of the hook ({"decision": "block"}) adds its reason as a message and continues the
- *   run. The extension sets stop_hook_active after its own block and clears it on input of the user, as Claude Code
- *   does, so that the hook cannot keep the agent running forever.
+ *   run. The extension sets stop_hook_active after its own block and clears it only on input of the user, not when
+ *   another extension continues the run, as Claude Code keeps it until the next prompt. The hook then counts its
+ *   blocks across such runs, so that it cannot keep the agent running forever (ADR 003).
  *
  * Pi loads this file from .pi/extensions/ once the project is trusted.
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 
 const LAUNCHERS = [".claude/hooks/code-slop-hook.sh", "plugins/code-slop/hooks/code-slop-hook.sh"];
-const TOOLS = new Set(["bash", "edit", "write"]);
+// The limit of a run of the launcher, as the timeout of 120 seconds of .codex/hooks.json.
+const TIMEOUT_MS = Number(process.env.CODE_SLOP_HOOK_TIMEOUT_MS) || 120_000;
+const TOOLS = new Set(["bash", "powershell", "edit", "write"]);
 
 interface HookResult {
 	code: number | null;
@@ -31,11 +34,26 @@ function launcher(cwd: string): string | undefined {
 	return LAUNCHERS.map((path) => join(root, path)).find((path) => root && existsSync(path));
 }
 
+/**
+ * The sh of the PATH, or the one of Git for Windows, which puts only Git\cmd on the PATH and keeps sh.exe in Git\bin
+ * and Git\usr\bin, three levels above `git --exec-path`, or /bin/sh.
+ */
+function shell(): string {
+	const names = process.platform === "win32" ? ["sh.exe", "sh"] : ["sh"];
+	const dirs = (process.env.PATH ?? "").split(delimiter).filter(Boolean);
+	const onPath = dirs.flatMap((dir) => names.map((name) => join(dir, name))).find((path) => existsSync(path));
+	if (onPath) return onPath;
+	const exec = spawnSync("git", ["--exec-path"], { encoding: "utf8" }).stdout?.trim();
+	const prefix = exec ? join(exec, "..", "..", "..") : undefined;
+	const git = prefix ? [join(prefix, "bin", "sh.exe"), join(prefix, "usr", "bin", "sh.exe")] : [];
+	return [...git, "/bin/sh"].find((path) => existsSync(path)) ?? "sh";
+}
+
 function runHook(event: object, cwd: string, signal?: AbortSignal): Promise<HookResult> {
 	const script = launcher(cwd);
 	if (!script) return Promise.resolve({ code: 0, stdout: "", stderr: "" });
 	return new Promise((resolve) => {
-		const child = spawn("sh", [script], { cwd, signal });
+		const child = spawn(shell(), [script], { cwd, signal });
 		let stdout = "";
 		let stderr = "";
 		child.stdout.on("data", (chunk) => {
@@ -44,8 +62,21 @@ function runHook(event: object, cwd: string, signal?: AbortSignal): Promise<Hook
 		child.stderr.on("data", (chunk) => {
 			stderr += chunk;
 		});
-		child.on("error", (error) => resolve({ code: null, stdout, stderr: String(error) }));
-		child.on("close", (code) => resolve({ code, stdout, stderr }));
+		// A child of the launcher, such as the JVM, can keep the pipes open after a kill, so the timer resolves at once.
+		const timer = setTimeout(() => {
+			child.kill("SIGKILL");
+			child.stdout.destroy();
+			child.stderr.destroy();
+			resolve({ code: null, stdout, stderr: `the hook ran longer than ${TIMEOUT_MS} ms` });
+		}, TIMEOUT_MS);
+		child.on("error", (error) => {
+			clearTimeout(timer);
+			resolve({ code: null, stdout, stderr: String(error) });
+		});
+		child.on("close", (code) => {
+			clearTimeout(timer);
+			resolve({ code, stdout, stderr });
+		});
 		child.stdin.on("error", () => {});
 		child.stdin.end(JSON.stringify(event));
 	});
@@ -63,14 +94,23 @@ function json(text: string): Record<string, unknown> | undefined {
 export default function (pi: ExtensionAPI) {
 	let stopHookActive = false;
 
-	pi.on("input", async () => {
-		stopHookActive = false;
+	pi.on("input", async (event, ctx) => {
+		if (event.source !== "extension") stopHookActive = false;
+		const sessionId = ctx.sessionManager.getSessionId();
+		const hookEvent = { hook_event_name: "UserPromptSubmit", session_id: sessionId, cwd: ctx.cwd };
+		await runHook(hookEvent, ctx.cwd, ctx.signal);
 		return { action: "continue" as const };
 	});
 
 	pi.on("tool_result", async (event, ctx) => {
 		if (!TOOLS.has(event.toolName)) return undefined;
-		const hookEvent = { hook_event_name: "PostToolUse", tool_name: event.toolName, tool_input: event.input, cwd: ctx.cwd };
+		const hookEvent = {
+			hook_event_name: "PostToolUse",
+			session_id: ctx.sessionManager.getSessionId(),
+			tool_name: event.toolName,
+			tool_input: event.input,
+			cwd: ctx.cwd,
+		};
 		const result = await runHook(hookEvent, ctx.cwd, ctx.signal);
 		const context = json(result.stdout)?.hookSpecificOutput as { additionalContext?: string } | undefined;
 		const text =
@@ -104,7 +144,6 @@ export default function (pi: ExtensionAPI) {
 				continue: true,
 			};
 		}
-		stopHookActive = false;
 		if (typeof output?.systemMessage === "string" && ctx.hasUI) ctx.ui.notify(output.systemMessage, "warning");
 		return undefined;
 	});
