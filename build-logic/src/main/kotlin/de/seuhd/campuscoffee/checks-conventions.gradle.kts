@@ -28,18 +28,26 @@ val repository = layout.projectDirectory
 val outsideTheRepository =
     listOf("**/build/**", "**/.gradle/**", ".git/**", ".claude/worktrees/**", "**/node_modules/**")
 
+// ADR-013 the checks of the Markdown files come from the command line of code-slop
+val codeSlop = the<VersionCatalogsExtension>().named("codeSlop")
+val codeSlopCli = configurations.create("codeSlopCli") { isCanBeConsumed = false }
+dependencies { codeSlopCli(codeSlop.findLibrary("cli").get()) }
+val markdownFiles =
+    fileTree(repository) {
+        include("**/*.md", ".claude/code-slop/code-slop.toml", "config/markdown/limits.yml")
+        exclude(outsideTheRepository + ".idea/**")
+    }
+
 val markdownLimits =
-    tasks.register<MarkdownLimitsTask>("markdownLimits") {
+    tasks.register<CodeSlopTask>("markdownLimits") {
         group = "verification"
         description = "Fails when a Markdown file breaks a limit of config/markdown/limits.yml or no entry lists it."
-        config.set(repository.file("config/markdown/limits.yml"))
+        classpath.from(codeSlopCli)
+        arguments.set(listOf("check-markdown"))
+        header.set("Markdown files break the limits of config/markdown/limits.yml:")
+        ignoreViolations.set(false)
+        checkedFiles.from(markdownFiles)
         root.set(repository)
-        markdownFiles.from(
-            fileTree(repository) {
-                include("**/*.md")
-                exclude(outsideTheRepository + ".idea/**")
-            }
-        )
     }
 
 configurations.matching { it.name.startsWith("detekt") }.configureEach {
@@ -50,7 +58,7 @@ configurations.matching { it.name.startsWith("detekt") }.configureEach {
     }
 }
 
-val modules = listOf("domain", "api", "data", "application", "models", "coverage", "detekt-rules")
+val modules = listOf("domain", "api", "data", "application", "models", "coverage")
 
 // ADR-023 the modules check their own sources, and this task checks the rest of the Kotlin files
 val detektBuildLogic =
@@ -75,27 +83,56 @@ val detektBuildLogic =
             .withPathSensitivity(PathSensitivity.NAME_ONLY)
     }
 
-val rules = fileTree(repository) { include(".claude/rules/*.md") }
+// ADR-013 the scanner of code-slop tolerates the findings of .claude/code-slop/baseline.tsv, which may only shrink
+val scanTests =
+    tasks.register<CodeSlopTask>("scanTests") {
+        group = "verification"
+        description = "Fails when a test breaks a rule of code-slop that .claude/code-slop/baseline.tsv does not list."
+        classpath.from(codeSlopCli)
+        arguments.set(listOf("scan-tests"))
+        header.set("Tests break the rules of .claude/skills/review-tests/SKILL.md:")
+        ignoreViolations.set(false)
+        checkedFiles.from(
+            fileTree(repository) {
+                include("*/src/test/**", "*/src/testFixtures/**", ".claude/code-slop/*")
+                exclude(outsideTheRepository)
+            }
+        )
+        root.set(repository)
+    }
 
-tasks.register<RuleIndexTask>("ruleIndex") {
+// ADR-013 the copies of code-slop in .claude/, .codex/, and .pi/ match the version of mise.toml
+val vendorCheck =
+    tasks.register<CodeSlopTask>("vendorCheck") {
+        group = "verification"
+        description = "Fails when a copy of code-slop differs from the version in mise.toml."
+        classpath.from(codeSlopCli)
+        arguments.set(listOf("vendor", "--check"))
+        header.set("The copies of code-slop differ from the version in mise.toml:")
+        ignoreViolations.set(false)
+        checkedFiles.from(fileTree(repository) { include(".claude/**", ".codex/**", ".pi/**") })
+        root.set(repository)
+    }
+
+tasks.register<CodeSlopTask>("ruleIndex") {
     group = "documentation"
     description = "Writes the lists of the rule files in CLAUDE.md and AGENTS.md from the front matter of the rules."
-    ruleFiles.from(rules)
-    config.set(repository.file("config/markdown/limits.yml"))
+    classpath.from(codeSlopCli)
+    arguments.set(listOf("check-markdown", "--fix"))
+    header.set("")
+    ignoreViolations.set(true)
+    checkedFiles.from(markdownFiles)
     root.set(repository)
-    verify.set(false)
 }
 
+// ADR-013 check-markdown reports a stale list of the rule files with the limits
 val ruleIndexCheck =
-    tasks.register<RuleIndexTask>("ruleIndexCheck") {
+    tasks.register("ruleIndexCheck") {
         group = "verification"
         description = "Fails when a list of the rule files in CLAUDE.md or AGENTS.md differs from the rules."
-        ruleFiles.from(rules)
-        config.set(repository.file("config/markdown/limits.yml"))
-        root.set(repository)
-        verify.set(true)
+        dependsOn(markdownLimits)
     }
 
 tasks.named("check") {
-    dependsOn(markdownLimits, detektBuildLogic, ruleIndexCheck)
+    dependsOn(markdownLimits, detektBuildLogic, ruleIndexCheck, scanTests, vendorCheck)
 }

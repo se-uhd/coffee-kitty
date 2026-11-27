@@ -43,9 +43,10 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - The detekt rule `OpenApiTextLength` limits the summaries and descriptions of the OpenAPI annotations (ADR 018).
 - `gradle ruleIndex` writes the lists of the rule files in CLAUDE.md and AGENTS.md from the front matter of the rules,
   and `gradle check` fails when a list differs from the rules.
-- Tests of the checks of the Markdown files, the ADRs, the changelog, and the rule index in `build-logic/src/test`,
-  which `gradle check` runs. The status of an ADR may span several lines.
-- Claude Code hooks in `.claude/settings.json` check a commit message and the Markdown limits right after an edit.
+- The status of an ADR may span several lines.
+- Hooks of code-slop for Claude Code, Codex, and pi check a commit message and the Markdown limits right after an edit,
+  and the changed tests at the end of a turn (ADR 013).
+- `gradle scanTests` checks the tests against the rules of `.claude/skills/review-tests`, and `gradle check` runs it.
 - Path-scoped rules for agents in `.claude/rules/`, which Claude Code loads for the files that they name.
 - ADR 014 records the reasons of the build settings, and ADR 015 what the server log records about a request.
 
@@ -67,6 +68,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - The OpenAPI definition states `application/json` as the media type of every response.
 - A correction needs no note, and a blank note counts as no note (FR-8, ADR 025). A correction to more than 1,000,000
   returns 400, and one with an `expectedCount` that differs from the count returns 409 `StaleDataException`.
+- The checks of the commit messages, the Markdown files, and the comments come from the jars of code-slop of
+  se-uhd/code-slop-skill, with the same rules (ADR 013).
 - The models are optional: `gradle build` leaves out the subproject `models`, and `gradle -Pmodels build` checks them.
   CI checks them only in se-uhd/coffee-kitty, so that an assignment needs no TLA+ or Alloy (ADR 012).
 - CLAUDE.md has 168 instead of 639 lines. The guidance for single directories moved into `.claude/rules/`.

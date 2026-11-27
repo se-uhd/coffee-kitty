@@ -48,15 +48,14 @@ architecture. ArchUnit tests check the boundaries between the four modules:
 The included build `build-logic/` holds the convention plugins, which configure Java, Kotlin, ktlint, and detekt in the
 same way for every module (ADR 001 in `doc/adr/`). The other subprojects hold no app code:
 
-- `detekt-rules`: the custom detekt rules for the comments of ADR 013, which require KDoc only on contracts such as the
-  ports, limit its length, and allow no other comments except `// ADR-NNN <text>` and `// External: <link> <reason>`.
 - `coverage`: the coverage report of all modules.
 - `models`: TLA+ and Alloy models of the domain, the tests that check them against the code, and the code that draws
   the models as diagrams in `doc/` (`models/README.md`). Gradle includes it only with `-Pmodels`.
 
-The root build checks the text of the repository (`doc/adr/013-limits-for-text.md`). Its task `markdownLimits` checks
-the Markdown files against the limits in `config/markdown/limits.yml`, and its task `detektBuildLogic` applies detekt to
-`build-logic` and the Gradle scripts (ADR 023). `gradle check` runs both tasks.
+The root build checks the text of the repository with code-slop (`doc/adr/013-limits-for-text.md`). Its task
+`markdownLimits` checks the Markdown files against the limits in `config/markdown/limits.yml`, `scanTests` the tests,
+and `detektBuildLogic` applies detekt with the comment rules of code-slop to `build-logic` and the Gradle scripts
+(ADR 023). `gradle check` runs these tasks.
 
 ## Prerequisites
 

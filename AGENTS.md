@@ -7,7 +7,7 @@ works on a file that matches the paths of the rule. Other agents read the rule f
 | Rule file | Read it before you change | Content |
 |---|---|---|
 | `.claude/rules/api.md` | `api/**` | the controllers, the acting user, the DTOs, and the error responses. |
-| `.claude/rules/build.md` | `**/*.gradle.kts`, `build-logic/**`, `gradle/**`, `gradle.properties`, `mise.toml`, `.github/**`, `config/**`, `detekt-rules/**`, `coverage/**`, `scripts/**` | the build scripts, CI, and the thresholds of coverage, mutation tests, and duplicates. |
+| `.claude/rules/build.md` | `**/*.gradle.kts`, `build-logic/**`, `gradle/**`, `gradle.properties`, `mise.toml`, `.github/**`, `config/**`, `.claude/code-slop/**`, `coverage/**`, `scripts/**` | the build scripts, CI, and the thresholds of coverage, mutation tests, and duplicates. |
 | `.claude/rules/data.md` | `data/**` | the migrations, the JPA entities, the data adapters, and the entity mappers. |
 | `.claude/rules/domain.md` | `domain/**` | the ports, the value rules, the locks, and the models that follow a domain model. |
 | `.claude/rules/later-features.md` | `requirements/**`, `domain/src/main/kotlin/de/seuhd/campuscoffee/domain/model/**`, `domain/src/main/kotlin/de/seuhd/campuscoffee/domain/ports/data/**`, `data/src/main/**` | the tables of later features and the rules for money (FR-4 to FR-6, FR-10 to FR-12, FR-15 to FR-19). |

@@ -1,0 +1,18 @@
+title = "Mockito and mockito-kotlin"
+markers = ['org\.mockito\.']
+
+
+[[native]]
+tool = "detekt"
+rules = ["ForbiddenImport of org.mockito.kotlin.inOrder, org.mockito.kotlin.times, org.mockito.kotlin.verifyNoMoreInteractions, and org.mockito.kotlin.verifyNoInteractions"]
+covers = ["I2"]
+
+[[rule]]
+id = "I2"
+bad = '''
+verify(repository, times(2)).save(any())
+verifyNoMoreInteractions(repository)
+'''
+good = '''
+assertThat(repository.findAll()).containsExactly(order)
+'''

@@ -1,8 +1,42 @@
-# The configuration of code-slop. code-slop vendor copies the skills statechart and domain-model into .claude/skills/
-# and one copy of the catalogs into .claude/code-slop/catalog/, and code-slop vendor --check fails when a copy differs.
+# The configuration of code-slop (doc/adr/013-limits-for-text.md). The keys of [commit] and [markdown] keep the rules of
+# scripts/check-commit-message.sh and of the task markdownLimits as they were before code-slop.
+[commit]
+skip-authors = ["*dependabot*"]
+advice = "Write the message as doc/adr/013-limits-for-text.md describes, for example:"
+example = [
+  "fix(data): name the SQL state of a refused value",
+  "",
+  "- PostgreSQL refuses NUL with SQL state 22021.",
+  "- The message now names the SQL state.",
+]
+check-merges = true
+comment-lines = "always"
+scissors = false
+trim-trailing-whitespace = false
+
+[markdown]
+limits = "config/markdown/limits.yml"
+max-lines-advice = "Remove text that a check already enforces or that describes the code, or move text to a file that a path-scoped rule loads."
+files = "tree"
+changelog-blank-line-ends-bullet = true
+adr-bullets = ["* "]
+adr-status-message = "the status is one of Proposed/Rejected/Accepted/Deprecated/Superseded from doc/adr/template.md, and Superseded takes ' by [ADR-NNN](NNN-name.md)'. Another status takes ', amended by [ADR-NNN](NNN-name.md)' for each later ADR that changes a part of it (ADR 017). Each link names an ADR."
+
+[markdown.rule-index]
+
+# The hook of the agents checks commits, Markdown files, and tests. detekt checks the comments of the Kotlin files in
+# gradle build, so the hook does not check them.
+[hook]
+comments = false
+
+# The models read the code by reflection and abstract the numbers by design (doc/adr/012-models-checked-against-the-code.md).
+[tests]
+baseline = ".claude/code-slop/baseline.tsv"
+exclude = ["models/**"]
+
+# code-slop vendor copies these skills into .claude/skills/, the launcher of the hooks into .claude/hooks/, and the
+# catalogs into .claude/code-slop/catalog/.
 [vendor]
-skills = ["statechart", "domain-model"]
+skills = ["review-tests", "review-tests-diff", "review-comments", "statechart", "domain-model"]
 languages = ["kotlin"]
-launcher = ""
-pi-extension = ""
-catalog = ["rules"]
+pi-extension = ".pi/extensions/code-slop.ts"

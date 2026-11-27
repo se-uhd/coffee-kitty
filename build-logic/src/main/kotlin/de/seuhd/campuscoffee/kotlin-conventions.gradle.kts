@@ -15,6 +15,7 @@ plugins {
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
+val codeSlop = the<VersionCatalogsExtension>().named("codeSlop")
 val javaVersion = libs.findVersion("java").get().requiredVersion
 
 kotlin {
@@ -81,5 +82,5 @@ tasks.withType<Detekt>().configureEach {
 
 dependencies {
     implementation(kotlin("reflect"))
-    detektPlugins(project(":detekt-rules"))
+    detektPlugins(codeSlop.findLibrary("detekt").get())
 }

@@ -46,9 +46,9 @@ The build has seven subprojects. The four modules hold the app in a hexagonal (p
   business code. Its test sources hold the system and acceptance tests and the dev application. Depends on `domain`,
   `api`, and `data`.
 
-`coverage` creates the coverage report of all modules, `detekt-rules` holds the custom detekt rules, and `models`
-checks TLA+ and Alloy models against the code. Gradle includes `models` only with `-Pmodels` (ADR-012). The included
-build `build-logic/` holds the convention plugins.
+`coverage` creates the coverage report of all modules, and `models` checks TLA+ and Alloy models against the code.
+Gradle includes `models` only with `-Pmodels` (ADR-012). The included build `build-logic/` holds the convention
+plugins.
 
 `ArchitectureTests` in `application/src/test/kotlin/de/seuhd/campuscoffee/tests/architecture/` checks the layer rules:
 

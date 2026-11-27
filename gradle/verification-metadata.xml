@@ -4,10 +4,20 @@
       <verify-metadata>false</verify-metadata>
       <verify-signatures>false</verify-signatures>
       <trusted-artifacts>
-         <trust group="^(?!de[.]seuhd[.]codeslop$).*$" regex="true" reason="ADR-012 Gradle checks only the checksum of code-slop-models, the one dependency that comes from a GitHub release rather than from Maven Central"/>
+         <trust group="^(?!de[.]seuhd[.]codeslop$).*$" regex="true" reason="ADR-012 Gradle checks only the checksums of the jars of code-slop, the dependencies that come from a GitHub release rather than from Maven Central"/>
       </trusted-artifacts>
    </configuration>
    <components>
+      <component group="de.seuhd.codeslop" name="code-slop-cli" version="2026-11">
+         <artifact name="code-slop-cli-2026-11.jar">
+            <sha256 value="9f5704b0e8e9e42312d8b0c1db29d72f4dcc53b2c2dff70f9af1d05f339e82d9" origin="the SHA-256 checksum of the release asset"/>
+         </artifact>
+      </component>
+      <component group="de.seuhd.codeslop" name="code-slop-detekt" version="2026-11">
+         <artifact name="code-slop-detekt-2026-11.jar">
+            <sha256 value="4abdd5563e68d69ca705b08affe376093dfb428ddb01785508560a3a2be7bade" origin="the SHA-256 checksum of the release asset"/>
+         </artifact>
+      </component>
       <component group="de.seuhd.codeslop" name="code-slop-models" version="2026-11">
          <artifact name="code-slop-models-2026-11.jar">
             <sha256 value="8fa7604c428b4c2ee38d3004948089ab44f4cf7ba5bdf68f7a076d31b9ad1aa3" origin="the SHA-256 checksum of the release asset"/>

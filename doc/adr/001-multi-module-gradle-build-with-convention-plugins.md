@@ -69,8 +69,6 @@ lecture teaches.
 * `kotlin-jpa-conventions`: the Kotlin JPA plugin. Only the data module applies this convention plugin.
 * `kotlin-kapt-conventions`: kapt for MapStruct with `mapstruct.unmappedTargetPolicy=ERROR`. The api and data modules
   apply this convention plugin.
-* `detekt-rules-conventions`: the setup of the `detekt-rules` subproject, including a detekt run that checks the rule
-  sources with the rules that these sources define.
 
 `gradle/libs.versions.toml` is the version catalog of both builds. Its `java` entry is the only place that sets the
 Java version for the toolchain and the Kotlin target.

@@ -5,7 +5,7 @@ gradle = '9.9'
 "http:tla2tools" = { version = "1.7.4", url = "https://github.com/tlaplus/tlaplus/releases/download/v{{ version }}/tla2tools.jar", checksum = "sha256:936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88" }
 # The command line of code-slop, which copies its skills into .claude/ (ADR 012). Gradle reads this version for the
 # library code-slop-models as well, so that one entry pins both jars. mise checks the jar against the checksum.
-"http:code-slop-cli" = { version = "2026-11", url = "https://github.com/se-uhd/code-slop-skill/releases/download/{{ version }}/code-slop-cli-{{ version }}.jar", checksum = "sha256:8af9beb4e7d5907c2d133009d1292819e9696d43142747676ae21c5e9660a671" }
+"http:code-slop-cli" = { version = "2026-11", url = "https://github.com/se-uhd/code-slop-skill/releases/download/{{ version }}/code-slop-cli-{{ version }}.jar", checksum = "sha256:9f5704b0e8e9e42312d8b0c1db29d72f4dcc53b2c2dff70f9af1d05f339e82d9" }
 
 [hooks]
 # Enables the Git hooks of .githooks/, such as the check of a commit message (ADR 013), in every clone.

@@ -13,6 +13,12 @@ files:
   - glob: ".claude/skills/*/SKILL.md"
     maxLines: 500
     source: "Anthropic, skill authoring best practices: keep SKILL.md under 500 lines"
+  - glob: ".claude/skills/*/references/*.md"
+    maxLines: 200
+    source: "a copy of code-slop vendor, which code-slop checks (ADR 013)"
+  - glob: ".claude/code-slop/catalog/**/*.md"
+    maxLines: 200
+    source: "a copy of code-slop vendor, which code-slop checks (ADR 013)"
   - path: AGENTS.md
     maxLines: 20
     source: "AGENTS.md points to CLAUDE.md and lists the rule files that gradle ruleIndex generates"

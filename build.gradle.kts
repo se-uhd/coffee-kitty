@@ -12,7 +12,7 @@ val cpd =
 dependencies {
     cpd(libs.pmd.cli)
     cpd(libs.pmd.kotlin)
-    detektPlugins(project(":detekt-rules"))
+    detektPlugins(codeSlop.detekt)
 }
 
 tasks.register<JavaExec>("cpd") {
@@ -29,7 +29,6 @@ tasks.register<JavaExec>("cpd") {
 tasks.named("check") {
     dependsOn(
         gradle.includedBuild("build-logic").task(":ktlintCheck"),
-        gradle.includedBuild("build-logic").task(":test"),
         "cpd"
     )
 }

@@ -1,6 +1,24 @@
 # Files that code-slop 2026-11 copied (code-slop vendor). Do not edit them: code-slop vendor --check fails.
+313a6708528e096481f193d8674c6f861f0d28101f9987c6a16015579fe3ddec	.claude/code-slop/catalog/mutation/pit/README.md
+70819466560343fb5f03262be618c8f7f723f828cd67ede46ddbf5d42d7dc37b	.claude/code-slop/catalog/profiles/kotlin/assertj/profile.toml
+09b74ae610bdf29a770f9292a77508b8fde9bac26608a2fe7fa5e039e8f339fa	.claude/code-slop/catalog/profiles/kotlin/comments/profile.toml
+987c3b8a6d859d5f7542be0af83be5b4b89797ca3d48c12b1e1bcce04ba949da	.claude/code-slop/catalog/profiles/kotlin/junit5/profile.toml
+08b997efe4aece2f192e4ce0ec0d8ee3219a9aab7aeaf9c8a77821acb5e1af22	.claude/code-slop/catalog/profiles/kotlin/jvm/profile.toml
+f1a2b9590f6892634323e18232f57b051cbde25cef521f43dc4bdd4cbdd42f87	.claude/code-slop/catalog/profiles/kotlin/mockito/profile.toml
+abd70188c5bd01495cf5053c19ae2fae985c7ea439501e83b99f28d7cf10132f	.claude/code-slop/catalog/profiles/kotlin/mockk/profile.toml
+ae49af157ddb00f6fa7a6db1f1c74e218a08ae4c52f45c91bd9df0f0a1527660	.claude/code-slop/catalog/profiles/kotlin/spring-boot-test/profile.toml
+49794ffa3785c700e6d8c409911869e89d15fc446bdd301cea06938ec8c76e51	.claude/code-slop/catalog/profiles/kotlin/testcontainers/profile.toml
+6a6900f03603f34f6072967edd5d1549312fb1fd731174d726d48240af0d13c2	.claude/code-slop/catalog/rules/comments.toml
+390298ccac6ab12470b9e2066e20832eb02dccb3e14c3ae49177ec3aa95e9fe4	.claude/code-slop/catalog/rules/commits.toml
+24f852f654d316919cb44a54d70894b51d0db99383ff1531de43ad5db15b14eb	.claude/code-slop/catalog/rules/markdown.toml
 051c8795b4e8905a0e06fb3e8c6bcb9e8c3f24605906a18763f192637381bff4	.claude/code-slop/catalog/rules/models.toml
 519dcf7c461ea2e25189ede81ed1551df771b2a7ad464e1577fa1b1406aa1bf4	.claude/code-slop/catalog/rules/references.toml
 89175f7c541750673e37fd66eda5dd893c406ded27966839e6c42bccf7c8effb	.claude/code-slop/catalog/rules/tests.toml
+8184db123c08f4b586885d0523f4e694cc81aade19921cef1688928808ffa59d	.claude/hooks/code-slop-hook.sh
 a60f7a224d793ed6d1e40b04e633e0d0351d1ecc7cb1c8e6051b73c30a4145e8	.claude/skills/domain-model/SKILL.md
+546bd57025cf322044fa19f135753c5ede13f0008053be0867ebe748370c44fd	.claude/skills/review-comments/SKILL.md
+120adefa14cb9d3a9c8dfdb17d4c645dbf9b3347f5b6739b8d854de572d24bd0	.claude/skills/review-tests-diff/SKILL.md
+4106e3d3ccbd41aab41982414972a4ad912ff89c61b2703f348a3164b2693fae	.claude/skills/review-tests/SKILL.md
+7eee7ee70225f6b5b94c4aaa323491a352a9637c5976d862e06fb77a1d9a104c	.claude/skills/review-tests/references/report-template.md
 f7981f6963d137bb51fcdf3645a9691aefc3729771e45dc20dd5a0208fd48291	.claude/skills/statechart/SKILL.md
+852974b7a3052b80f89cf8578dc20d84f917c6e34fd6dbd435530ef75dc074b4	.pi/extensions/code-slop.ts

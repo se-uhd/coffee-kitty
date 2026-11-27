@@ -67,8 +67,10 @@ The build checks all text with fixed limits (the third option), and the existing
 
 ## Consequences
 
-* An agent gets the limit and its source in the message of a failed check, and a Claude Code hook in
-  `.claude/settings.json` runs the commit and Markdown checks right after the edit.
+* An agent gets the limit and its source in the message of a failed check. The hooks of Claude Code, Codex, and pi run
+  the commit and Markdown checks right after the edit, and the scanner of the tests at the end of a turn.
+* code-slop of se-uhd/code-slop-skill implements the checks, and `.claude/code-slop/code-slop.toml` keeps the rules as
+  they were on 2026-11-26. `gradle check` fails when a copy of code-slop in `.claude/` is edited.
 * Text that describes the code is deleted rather than moved, so the names and the tests carry more of the meaning.
 * The 32 forks of the repository no longer share the history of `main` and need a rebase or a new clone.
 * A new Markdown file needs an entry in `config/markdown/limits.yml`, and a new limit needs a new ADR.

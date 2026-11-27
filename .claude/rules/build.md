@@ -8,7 +8,7 @@ paths:
   - "mise.toml"
   - ".github/**"
   - "config/**"
-  - "detekt-rules/**"
+  - ".claude/code-slop/**"
   - "coverage/**"
   - "scripts/**"
 ---
@@ -34,9 +34,9 @@ paths:
 - detekt and ktlint run on their own Kotlin compilers, which the catalog entries `detekt-kotlin` and `ktlint-kotlin` set
   independently of the entry `kotlin`. When you update detekt, set `detekt-kotlin` to the Kotlin version with which the
   new detekt release was built. On a mismatch, detekt reports "detekt was compiled with Kotlin X".
-- `gradle :detekt-rules:test` runs the tests of the custom detekt rules. `config/detekt/detekt.yml` enables them.
-  `gradle :build-logic:test` runs the tests of the checks of the Markdown files, the ADRs, the changelog, and the rule
-  index. `gradle check` runs both.
+- code-slop (se-uhd/code-slop-skill) checks the commits, the Markdown files, the comments, and the tests (ADR 013).
+  `mise.toml` pins its version, and `mise.toml` and `gradle/verification-metadata.xml` hold the checksums of its jars.
+  After an update, run `code-slop vendor` (the jar of `mise where http:code-slop-cli`) to copy its new files.
 - The Kotlin compiler fails on a warning, also in a Gradle script (ADR-023). The task `detekt` of each module applies
   all rules of detekt to `src/main`, `src/test`, and `src/testFixtures`, and `detektMain`, `detektTest`, and
   `detektTestFixtures` apply the rules of `config/detekt/type-resolution.yml` with type resolution. The root task

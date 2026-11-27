@@ -23,6 +23,9 @@ jobs:
           persist-credentials: false # no step pushes back to the repository
           fetch-depth: 0 # the check of the commit messages reads the commits since the base branch
 
+      # Install the versions of Java, Gradle, TLC, and code-slop that mise.toml pins.
+      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+
       # Fail when a commit message breaks the format of doc/adr/013-limits-for-text.md. A pull request checks its
       # commits; a push to main checks the pushed commits, or every commit when the old head is unknown after a rewrite.
       - name: Check commit messages
@@ -32,9 +35,6 @@ jobs:
           scripts/test-check-commit-message.sh
           if git rev-parse -q --verify "$BASE^{commit}" >/dev/null; then range="$BASE..HEAD"; else range=HEAD; fi
           scripts/check-commit-message.sh --range "$range"
-
-      # Install the versions of Java, Gradle, and TLC that mise.toml pins.
-      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
 
       # Fail before the build when the version in gradle.properties differs from the latest release in CHANGELOG.md.
       - name: Check version is in sync with the changelog

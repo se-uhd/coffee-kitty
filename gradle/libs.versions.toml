@@ -1,5 +1,5 @@
 # Version catalog of the Gradle build. A library without a version gets the version from a BOM. The modules import the
-# Spring Boot BOM in de.seuhd.campuscoffee.java-conventions, and the detekt-rules tests import junit-bom.
+# Spring Boot BOM in de.seuhd.campuscoffee.java-conventions.
 [versions]
 # The Java major version. The convention plugins read it for the Java toolchain and the Kotlin jvmTarget. mise.toml pins
 # the same major version by hand.
@@ -49,8 +49,6 @@ pitest-junit5 = "1.2.3"
 pitest-plugin = "1.19.0"
 # PMD contains the copy-paste detector (CPD), which finds duplicate code.
 pmd = "7.29.0"
-# SnakeYAML reads config/markdown/limits.yml in the task markdownLimits of build-logic.
-snakeyaml = "2.7"
 
 [libraries]
 # Libraries that a BOM manages, declared without a version
@@ -83,8 +81,7 @@ mockito-core = { module = "org.mockito:mockito-core" }
 # Testcontainers 2. The version comes from the testcontainers-bom that the Spring Boot BOM imports.
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 
-# Libraries with a version: the libraries that no BOM manages, and junit-bom. The detekt-rules tests import junit-bom,
-# because detekt-rules does not import the Spring Boot BOM.
+# Libraries with a version: the libraries that no BOM manages, and junit-bom.
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockito-kotlin" }
 springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
@@ -110,7 +107,6 @@ pitest-gradle-plugin = { module = "info.solidsoft.gradle.pitest:gradle-pitest-pl
 # ktlint Gradle plugin.
 ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint-tool" }
 detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
-snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 # The catalog declares these libraries only so that Dependabot checks the `jacoco`, `pitest-tool`, and `pitest-junit5`
 # versions, which the build passes to the JaCoCo and PIT plugins. No module depends on these libraries.
 jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version.ref = "jacoco" }
@@ -120,12 +116,6 @@ pitest-junit5-plugin = { module = "org.pitest:pitest-junit5-plugin", version.ref
 pmd-cli = { module = "net.sourceforge.pmd:pmd-cli", version.ref = "pmd" }
 pmd-kotlin = { module = "net.sourceforge.pmd:pmd-kotlin", version.ref = "pmd" }
 
-# Libraries for the custom detekt rules in :detekt-rules. Both libraries use the `detekt` version of the detekt plugin.
-# The rules compile against detekt-api. Their unit tests use detekt-test-utils to compile a Kotlin snippet into the
-# syntax tree of the Kotlin compiler (PSI). The tests cannot use detekt-test, because the alpha metadata of detekt-test
-# requires a variant of detekt-api with test fixtures, which detekt does not publish.
-detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
-detekt-test-utils = { module = "dev.detekt:detekt-test-utils", version.ref = "detekt" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
