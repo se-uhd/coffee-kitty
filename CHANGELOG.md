@@ -121,6 +121,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 
 ### Security
 
+- CI checks the workflows with actionlint and zizmor. Each job has a name and a scoped token, and each workflow limits
+  how many runs of it run at the same time.
 - The PostgreSQL driver 42.7.15 and Hibernate 7.4.17.Final replace the versions of Spring Boot 4.2.0, which have six
   high advisories and an SQL injection in the `json_*` HQL functions (GHSA-v5mr-59hq-7mvm).
 

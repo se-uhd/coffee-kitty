@@ -13,8 +13,14 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the build of its previous push. Each push to main keeps its build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
+    name: Build and check
     runs-on: ubuntu-latest
 
     steps:
@@ -25,6 +31,14 @@ jobs:
 
       # Install the versions of Java, Gradle, TLC, and code-slop that mise.toml pins.
       - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+
+      # actionlint checks the syntax and the shell of the workflows, and zizmor their security, without the network. The
+      # persona pedantic shows every finding, also those that the default persona hides, so each one is fixed or
+      # ignored in place with a reason. The step runs in a fork too, where it passes as long as the workflows stay.
+      - name: Check the workflows
+        run: |
+          actionlint
+          zizmor --offline --persona pedantic .github/workflows/
 
       # Fail when a commit message breaks the format of doc/adr/013-limits-for-text.md. A pull request checks its
       # commits; a push to main checks the pushed commits, or every commit when the old head is unknown after a rewrite.
@@ -57,7 +71,10 @@ jobs:
       # The models of the domain are optional (ADR-012), so CI checks them only in se-uhd/coffee-kitty and not in a fork,
       # such as the fork of a student.
       - name: Build with Gradle
-        run: gradle build ${{ github.repository == 'se-uhd/coffee-kitty' && '-Pmodels' || '' }}
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "$REPOSITORY" = se-uhd/coffee-kitty ]; then gradle build -Pmodels; else gradle build; fi
 
       # `gradle build` does not run the mutation tests. PIT changes the code of the domain services and fails when the
       # unit tests of the domain module detect fewer than 90% of the changes (pitest-conventions.gradle.kts).

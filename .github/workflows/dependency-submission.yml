@@ -17,8 +17,14 @@ on:
 permissions:
   contents: read
 
+# A newer push to main replaces the snapshot of an older one, so it cancels the submission of the older push.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
 jobs:
   submit:
+    name: Submit the dependencies
     runs-on: ubuntu-latest
     permissions:
       contents: write # needed to write the snapshot to the dependency graph
