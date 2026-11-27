@@ -1,10 +1,10 @@
 package de.seuhd.campuscoffee.models.statechart.views
 
-import de.seuhd.campuscoffee.models.statechart.ChartView
-import de.seuhd.campuscoffee.models.statechart.ModelState
-import de.seuhd.campuscoffee.models.statechart.int
-import de.seuhd.campuscoffee.models.statechart.items
-import de.seuhd.campuscoffee.models.statechart.string
+import de.seuhd.codeslop.models.statechart.ChartView
+import de.seuhd.codeslop.models.statechart.ModelState
+import de.seuhd.codeslop.models.statechart.int
+import de.seuhd.codeslop.models.statechart.items
+import de.seuhd.codeslop.models.statechart.string
 
 /** The words of the chart of `Consumption.tla`: the coffee count of a user. */
 object ConsumptionView : ChartView {

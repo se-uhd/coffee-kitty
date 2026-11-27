@@ -9,6 +9,10 @@ import de.seuhd.campuscoffee.domain.model.CountCorrection
 import de.seuhd.campuscoffee.domain.model.DomainModel
 import de.seuhd.campuscoffee.domain.model.Payment
 import de.seuhd.campuscoffee.domain.model.User
+import de.seuhd.codeslop.models.alloy.AlloyModel
+import de.seuhd.codeslop.models.alloy.multiplicity
+import de.seuhd.codeslop.models.alloy.name
+import de.seuhd.codeslop.models.alloy.target
 import edu.mit.csail.sdg.ast.Expr
 import edu.mit.csail.sdg.ast.ExprList
 import edu.mit.csail.sdg.ast.Sig

@@ -19,6 +19,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - A class diagram of the Alloy model in `doc/class-diagrams/`, which `gradle :models:classDiagrams` writes with the
   multiplicities that the Alloy Analyzer finds. `gradle check` fails when the diagram differs from the model.
 - `models/README.md` describes the models and the diagrams.
+- The subproject `models` runs TLC and the Alloy Analyzer and draws the diagrams with the library `code-slop-models` of
+  se-uhd/code-slop-skill, which Gradle downloads from a GitHub release only with `-Pmodels`.
 - Rules for comments, enforced by detekt (ADR 013): KDoc is required only on contracts and has at most 6 lines on a
   type and 3 elsewhere, and other comments are only `// ADR-NNN <text>` or `// External: <link> <reason>`.
 - A pointer `// ADR-NNN <text>` needs a text and an ADR of `doc/adr/`, and the detekt rule `PrivateKDoc` refuses KDoc

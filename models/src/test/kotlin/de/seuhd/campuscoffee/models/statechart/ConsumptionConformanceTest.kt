@@ -14,6 +14,16 @@ import de.seuhd.campuscoffee.domain.ports.api.CoffeeConsumptionService
 import de.seuhd.campuscoffee.domain.ports.data.CoffeeConsumptionDataService
 import de.seuhd.campuscoffee.domain.ports.data.CountCorrectionDataService
 import de.seuhd.campuscoffee.domain.tests.TestFixtures
+import de.seuhd.codeslop.models.statechart.CheckResult
+import de.seuhd.codeslop.models.statechart.ModelState
+import de.seuhd.codeslop.models.statechart.StateGraph
+import de.seuhd.codeslop.models.statechart.TlaValue
+import de.seuhd.codeslop.models.statechart.Tlc
+import de.seuhd.codeslop.models.statechart.int
+import de.seuhd.codeslop.models.statechart.items
+import de.seuhd.codeslop.models.statechart.javaCommand
+import de.seuhd.codeslop.models.statechart.string
+import de.seuhd.codeslop.models.statechart.tla2tools
 import jakarta.validation.Validation
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DynamicTest

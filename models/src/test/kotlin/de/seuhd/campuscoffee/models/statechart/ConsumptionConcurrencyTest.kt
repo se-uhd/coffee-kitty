@@ -1,6 +1,10 @@
 package de.seuhd.campuscoffee.models.statechart
 
 import de.seuhd.campuscoffee.domain.implementation.CoffeeConsumptionServiceImpl
+import de.seuhd.codeslop.models.statechart.CheckResult
+import de.seuhd.codeslop.models.statechart.Tlc
+import de.seuhd.codeslop.models.statechart.javaCommand
+import de.seuhd.codeslop.models.statechart.tla2tools
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.nio.file.Path

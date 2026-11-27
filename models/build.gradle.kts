@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.code.slop.models)
     implementation(libs.plantuml.mit)
     implementation(libs.alloy)
     testImplementation(project(":domain"))
@@ -48,9 +49,9 @@ val classDiagramDir = rootProject.layout.projectDirectory.dir("doc/class-diagram
 fun JavaExec.runClassDiagram(mode: String) {
     group = "verification"
     classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("de.seuhd.campuscoffee.models.alloy.ClassDiagramKt")
+    mainClass.set("de.seuhd.codeslop.models.alloy.ClassDiagramKt")
     jvmArgs("-Djava.awt.headless=true", "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn")
-    args(mode, alloyModels.asFile.path, classDiagramDir.asFile.path)
+    args(mode, alloyModels.asFile.path, classDiagramDir.asFile.path, "--model-name-in=title")
     inputs.dir(alloyModels)
 }
 

@@ -45,6 +45,9 @@ only with `-Pmodels`, and CI includes it only in se-uhd/coffee-kitty. `gradle -P
 
 ## Consequences
 
+* The library `code-slop-models` of se-uhd/code-slop-skill runs TLC and the Alloy Analyzer and draws the diagrams. The
+  subproject keeps the models, the view of each chart, and the tests against the code. Gradle downloads the library
+  from a GitHub release only with `-Pmodels` and checks it against the checksum in `gradle/verification-metadata.xml`.
 * mise installs TLC (`tla2tools.jar`) from the URL of a release with a checksum. `mise outdated` cannot report a newer
   release of TLC, so a developer updates its version in `mise.toml` by hand.
 * The build needs no Graphviz, because PlantUML lays out the diagrams with Smetana. PlantUML measures text with the

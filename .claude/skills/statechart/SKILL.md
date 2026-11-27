@@ -1,55 +1,70 @@
 ---
 name: statechart
-description: "Model a flow of Coffee Kitty in TLA+, check its rules with TLC, and draw it as a PlantUML statechart for a stakeholder to review. Use for /statechart, to review a requirement as states and steps, or to show a bug as a path through states."
+description: "Model a flow of an app in TLA+, check its rules with TLC, and draw it as a PlantUML statechart for a stakeholder to review. Use for /statechart, to review a requirement as states and steps, or to show a bug as a path through states."
 ---
 
 # Statechart
 
-A statechart shows one flow of Coffee Kitty as states and steps, labeled in the words of the person who judges the
-behavior: the stakeholder of a requirement, a student, or a reviewer. TLC checks the rules of the flow in every state of
-a TLA+ model, and the chart marks the states in which a rule breaks.
+A statechart shows one flow of an app as states and steps, labeled in the words of the person who judges the behavior:
+the stakeholder of a requirement, a student, or a reviewer. TLC checks the rules of the flow in every state of a TLA+
+model, and the chart marks the states in which a rule breaks. The rules M1 to M10 of
+[`rules/models.toml`](https://github.com/se-uhd/code-slop-skill/blob/main/plugins/code-slop/rules/models.toml) of
+code-slop state the principles, and a vendored copy of this skill has them in `catalog/rules/models.toml`.
+This skill applies them with TLA+, TLC, and PlantUML.
 
-## Files
+## Settings and files
 
-| File | Content |
-|---|---|
-| `models/src/main/tla/<Model>.tla` | the TLA+ module of the model |
-| `models/src/main/tla/<Model>.cfg` | the constants and the rules (INVARIANTS) of the model |
-| `models/src/main/kotlin/de/seuhd/campuscoffee/models/statechart/views/<Model>View.kt` | the words of the chart |
-| `doc/statecharts/<Model>.puml` and `<Model>.svg` | the chart |
-| `models/build/statecharts/<Model>/report.txt` | the report, next to the output of each run of TLC |
+The table `[models]` of `code-slop.toml` (or `.code-slop.toml` or `config/code-slop.toml`) can change each path. Without
+the file or a key, the default applies.
 
-`VIEWS` in `Statechart.kt` lists the view of each model that has a chart. The model `Consumption` covers the coffee
-count of a user (FR-3, FR-8, FR-13).
+| Key | Default | Content |
+|---|---|---|
+| `readme` | `models/README.md` | the models of the repository, the commands that check them, and what they leave out |
+| `tla` | `models/src/main/tla` | `<Model>.tla`, the TLA+ module, and `<Model>.cfg`, its constants and INVARIANTS |
+| `views` | the directory of the existing views | `<Model>View`, the words of the chart |
+| `statecharts` | `doc/statecharts` | `<Model>.puml` and `<Model>.svg`, the chart |
+| `reports` | `models/build/statecharts` | `<Model>/report.txt`, the report, next to the output of each run of TLC |
+
+Read the file `readme` first. It names each model with the requirements that it covers, the commands of the
+repository, the replay tests, and what the models leave out. The repository lists the view of each model that has a
+chart in one place, such as `VIEWS` in `Statechart.kt` on the JVM.
 
 ## Run
 
 ```shell
-mise install                          # once: installs tla2tools.jar, which mise.toml pins with its checksum
-gradle -Pmodels :models:statecharts        # checks each model and writes the chart of each model with a view
-gradle -Pmodels :models:checkStatecharts   # part of `gradle -Pmodels check`
+mise install                            # once: installs tla2tools.jar, which mise.toml pins with its checksum
+gradle :models:statecharts              # checks each model and writes the chart of each model with a view
+gradle :models:checkStatecharts         # part of `gradle check`
 ```
 
-`checkStatecharts` fails when a rule breaks or when a chart differs from its model. Commit the `.puml` and the `.svg`
-together with the model. PlantUML lays out the chart with Smetana, its port of Graphviz dot, so the build needs no
-Graphviz.
+These are the commands of the JVM library
+([`models/README.md`](https://github.com/se-uhd/code-slop-skill/blob/main/models/README.md) of code-slop). A
+repository with optional models adds its option, such as `gradle -Pmodels :models:statecharts`, and the file `readme`
+names it. `checkStatecharts` fails when a rule breaks or when a chart differs from its model (M2, M4). Commit the
+`.puml` and the `.svg` together with the model. PlantUML lays out the chart with Smetana, its port of Graphviz dot, so
+the build needs no Graphviz.
 
 ## Write the model
 
-- One model covers one flow. The comment at the top of the module names the requirements and the classes that it
+- One model covers one flow (M1). The comment at the top of the module names the requirements and the classes that it
   follows.
 - For a model of existing code, give each check of the code a named operator and name the function in a comment, such as
-  `CanUndo` for `CoffeeConsumptionServiceImpl.undo`.
+  `CanUndo` for the function `undo` of a consumption service (M3).
 - Each rule that the stakeholder accepts is an INVARIANT in the `.cfg`. A rule about information that the model does
-  not hold needs a new variable. A broken rule is a finding, so do not change the rule to make it hold.
+  not hold needs a new variable. A broken rule is a finding, so do not change the rule to make it hold (M2).
 - `Next` is a disjunction of named actions, such as `AddCoffee \/ Undo`, because the view labels each step by its
-  action.
-- Small constants, such as `MaxCount = 2`, and an order of events instead of a clock keep the number of states small.
-  `Consumption` stores each coffee time as "recent" or "old" and ends the grace periods in the order of the coffees.
+  action and the replay test maps each action to a function (M3).
+- Small constants, such as `MaxCount = 2`, and an order of events instead of a clock keep the number of states small,
+  such as a model that stores each coffee time as "recent" or "old" and ends the grace periods in the order of the
+  coffees (M3).
 - The command reports a state without a next step as the broken rule `NoDeadlock`. When such a state is a correct end,
-  add an action that only this state enables and that changes no variable.
+  add an action that only this state enables and that changes no variable. The command does not support a CONSTRAINT,
+  with which TLC leaves out the steps from the states at the bound, or a PROPERTY.
 
 ## Write the view
+
+The view gives the chart the words of its reader (M5). On the JVM, it implements `ChartView` of the library
+`code-slop-models`.
 
 - `state()` maps a model state to its label, after the labels of its parent states, such as
   `listOf("The coffee count is above 0", "A user can undo a coffee")`. A label states the property that defines the
@@ -83,32 +98,30 @@ Graphviz.
 
 ## Link the model to the code
 
-A model of existing code gets a replay test in `models/src/test/kotlin/`, such as `ConsumptionConformanceTest`:
+A model of existing code gets a replay test (M7), which the file `readme` names for each model:
 
-- The test runs TLC with a larger bound than the chart (`ConsumptionReplay.cfg`). For each step, it builds the state
-  before the step in the service with several sets of coffee times, including the last instant of a grace period, calls
-  the function of the action, and compares the result with the state after the step.
-- Random walks start at the initial state, let the service build its own state, and move the clock between the steps.
-- `ConsumptionMapping` names the function of each action and the functions that change nothing. Two tests fail when an
-  action of the model or a function of the port has no counterpart.
-- An input class of the model becomes a concrete value at its limit, such as a note of `MAX_NOTE_LENGTH` characters for
-  the class "longest" and one of `MAX_NOTE_LENGTH + 1` characters for the class "too long".
-- A bound of the model that stands for a limit of the code is replayed at that limit. `MaxCount` stands for the largest
-  count that the service stores, so the test builds each state a second time with each count raised by
-  `Int.MAX_VALUE - MaxCount`.
+- The test runs TLC with a larger bound than the chart, in a configuration of its own, such as `<Model>Replay.cfg`. For
+  each step, it builds the state before the step in the code in several ways, including the last instant of a grace
+  period, calls the function of the action, and compares the result with the state after the step.
+- Random walks start at the initial state, let the code build its own state, and move the clock between the steps.
+- A mapping names the function of each action and the functions that change nothing. Two tests fail when an action of
+  the model or a function of the port has no counterpart (M8).
+- An input class of the model becomes a concrete value at its limit, such as a note of the largest length for the class
+  "longest" and one character more for the class "too long" (M9).
+- A bound of the model that stands for a limit of the code is replayed at that limit. A bound for the largest count
+  that the code stores means that the test builds each state a second time with each count raised to that limit (M9).
 
-A model of concurrent requests, such as `ConsumptionConcurrency.tla`, has no chart. It extends the model of one request
-and computes the result of each request with its operators, which the replay test of `Consumption.tla` checks against
-the service. Its rule `Serializable` requires that the requests end in a state that some order of the same requests
-reaches one after another. `ConsumptionConcurrencyTest` checks the model with and without the row lock and checks that
-each function that changes a consumption runs in a transaction. `ConsumptionConformanceTest` checks the other assumption
-of the model, that each such function reads the consumption with `getByUserIdForUpdate`.
+A model of concurrent requests has no chart. It extends the model of one request and computes the result of each
+request with its operators, which the replay test of the model of one request checks against the code. Its rule
+`Serializable` requires that the requests end in a state that some order of the same requests reaches one after
+another. Its test checks the model with and without each lock and checks each assumption of the model in the code, such
+as the transaction of each function and the function that reads a row with a lock (M10).
 
-The models leave out more stored coffee times than the bound allows and time that passes while concurrent requests
-run.
+[`docs/models/jvm.md`](https://github.com/se-uhd/code-slop-skill/blob/main/docs/models/jvm.md) of
+code-slop shows how a JVM app connects its functions to the actions and how the tests find them.
 
 ## Hand off
 
 Give the stakeholder the SVG, and for each broken rule its sentence and its shortest path from the report. Name what the
-model leaves out. When the replay test fails, compare the step with the requirement before you change the model or the
-code.
+model leaves out (M6). When the replay test fails, compare the step with the requirement before you change the model or
+the code.
