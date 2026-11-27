@@ -177,7 +177,7 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   (`UndoWithoutGracePeriodSystemTests`), and login names of 1, 255, and 256 characters.
 - `FailureSystemTests` checks that a request returns 500 and stores nothing when a data adapter throws an exception.
 - The undo status (FR-9) has no tests yet, because they are the reference solution of assignment 7. Until 2026-12-08,
-  the coverage gate and PIT leave out its functions, such as `GracePeriod.closesAt`.
+  the coverage check and PIT leave out its functions, such as `GracePeriod.closesAt`.
 - `gradle build` creates a coverage report of all modules with JaCoCo. The build fails below 90% of the lines or 80% of
   the branches, and when the tests do not execute every function of a domain service or a controller.
 - `gradle :domain:pitest` runs mutation tests of the domain services with PIT and fails when the tests detect fewer than

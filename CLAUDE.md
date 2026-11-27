@@ -86,7 +86,7 @@ Run Gradle as `mise exec -- gradle ...` or in a shell with mise activated. The p
 installs Java, Gradle, and TLC from `mise.toml`. The dev database and the Testcontainers tests need Docker.
 
 ```shell
-gradle build                                                 # compile, every check and test, coverage gate
+gradle build                                                 # compile, every check and test, coverage check
 gradle -Pmodels build                                        # the same, and the TLA+ and Alloy models
 gradle ktlintFormat                                          # fix the formatting before a commit
 gradle :domain:test --tests "CoffeeConsumptionServiceTest"   # one test class
