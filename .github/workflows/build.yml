@@ -36,6 +36,17 @@ jobs:
           if git rev-parse -q --verify "$BASE^{commit}" >/dev/null; then range="$BASE..HEAD"; else range=HEAD; fi
           scripts/check-commit-message.sh --range "$range"
 
+      # The skills, catalogs, and launchers of code-slop in .claude/ are the copy that code-slop vendor wrote with the
+      # version that mise.toml pins (docs/consumers.md of se-uhd/code-slop-skill). A fork, such as the fork of a
+      # student, may edit a vendored skill, so only se-uhd/coffee-kitty checks the copy.
+      - name: Check the vendored copy of code-slop
+        if: github.repository == 'se-uhd/coffee-kitty'
+        run: |
+          version=$(mise current http:code-slop-cli)
+          jar="$(mise where http:code-slop-cli)/code-slop-cli-$version.jar"
+          [ "$(java -jar "$jar" --version)" = "code-slop $version" ] || { echo "::error::$jar is not $version"; exit 1; }
+          java -jar "$jar" vendor --check
+
       # Fail before the build when the version in gradle.properties differs from the latest release in CHANGELOG.md.
       - name: Check version is in sync with the changelog
         run: ./scripts/check-version-sync.sh

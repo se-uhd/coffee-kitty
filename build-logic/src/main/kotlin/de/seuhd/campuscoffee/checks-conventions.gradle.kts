@@ -101,19 +101,6 @@ val scanTests =
         root.set(repository)
     }
 
-// ADR-013 the copies of code-slop in .claude/, .codex/, and .pi/ match the version of mise.toml
-val vendorCheck =
-    tasks.register<CodeSlopTask>("vendorCheck") {
-        group = "verification"
-        description = "Fails when a copy of code-slop differs from the version in mise.toml."
-        classpath.from(codeSlopCli)
-        arguments.set(listOf("vendor", "--check"))
-        header.set("The copies of code-slop differ from the version in mise.toml:")
-        ignoreViolations.set(false)
-        checkedFiles.from(fileTree(repository) { include(".claude/**", ".codex/**", ".pi/**") })
-        root.set(repository)
-    }
-
 tasks.register<CodeSlopTask>("ruleIndex") {
     group = "documentation"
     description = "Writes the lists of the rule files in CLAUDE.md and AGENTS.md from the front matter of the rules."
@@ -125,14 +112,19 @@ tasks.register<CodeSlopTask>("ruleIndex") {
     root.set(repository)
 }
 
-// ADR-013 check-markdown reports a stale list of the rule files with the limits
+// ADR-013 a stale list of the rule files fails this task with its own message, not markdownLimits
 val ruleIndexCheck =
-    tasks.register("ruleIndexCheck") {
+    tasks.register<CodeSlopTask>("ruleIndexCheck") {
         group = "verification"
         description = "Fails when a list of the rule files in CLAUDE.md or AGENTS.md differs from the rules."
-        dependsOn(markdownLimits)
+        classpath.from(codeSlopCli)
+        arguments.set(listOf("check-markdown", "--only", "rule-index"))
+        header.set("")
+        ignoreViolations.set(false)
+        checkedFiles.from(markdownFiles)
+        root.set(repository)
     }
 
 tasks.named("check") {
-    dependsOn(markdownLimits, detektBuildLogic, ruleIndexCheck, scanTests, vendorCheck)
+    dependsOn(markdownLimits, detektBuildLogic, ruleIndexCheck, scanTests)
 }

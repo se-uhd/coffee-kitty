@@ -22,6 +22,8 @@ fun JavaExec.runStatechart(mode: String) {
     mainClass.set("de.seuhd.campuscoffee.models.statechart.StatechartKt")
     jvmArgs("-Djava.awt.headless=true")
     args(mode, models.asFile.path, charts.asFile.path, work.get().asFile.path)
+    // ADR-012 the message about a chart that differs names the command with the option of the optional models
+    args("--write-task=-Pmodels :models:statecharts")
     inputs.dir(models)
     inputs.file(rootProject.file("mise.toml"))
     outputs.dir(work)

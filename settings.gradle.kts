@@ -21,7 +21,8 @@ dependencyResolutionManagement {
                                 .gradleProperty("codeSlopReleases")
                                 .getOrElse("https://github.com/se-uhd/code-slop-skill/releases/download")
                         )
-                    patternLayout { artifact("[revision]/[artifact]-[revision].[ext]") }
+                    // ADR-012 the classifier keeps a request of the IDE for a sources jar from getting the jar itself
+                    patternLayout { artifact("[revision]/[artifact]-[revision](-[classifier]).[ext]") }
                     metadataSources { artifact() }
                 }
             }
@@ -31,10 +32,10 @@ dependencyResolutionManagement {
 }
 
 // ADR-012 one pin of code-slop: the version of http:code-slop-cli in mise.toml, also for its other jars
+val codeSlopPin = Regex("""^["']http:code-slop-cli["']\s*=\s*\{\s*version\s*=\s*["']([^"']+)["']""")
 val codeSlopVersion =
-    file("mise.toml").readLines().firstNotNullOfOrNull {
-        Regex("""^"http:code-slop-cli" = \{ version = "([^"]+)"""").find(it)?.groupValues?.get(1)
-    } ?: error("mise.toml pins no version of http:code-slop-cli")
+    file("mise.toml").readLines().firstNotNullOfOrNull { codeSlopPin.find(it)?.groupValues?.get(1) }
+        ?: error("mise.toml pins no version of http:code-slop-cli")
 dependencyResolutionManagement {
     versionCatalogs {
         create("codeSlop") {

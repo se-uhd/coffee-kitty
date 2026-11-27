@@ -22,7 +22,15 @@ changelog-blank-line-ends-bullet = true
 adr-bullets = ["* "]
 adr-status-message = "the status is one of Proposed/Rejected/Accepted/Deprecated/Superseded from doc/adr/template.md, and Superseded takes ' by [ADR-NNN](NNN-name.md)'. Another status takes ', amended by [ADR-NNN](NNN-name.md)' for each later ADR that changes a part of it (ADR 017). Each link names an ADR."
 
+# The old task ruleIndexCheck reported a stale list on its own, with this message.
 [markdown.rule-index]
+in-limits = false
+stale-message = "The lists of the rule files in {targets} differ from the front matter of .claude/rules/*.md. Run gradle ruleIndex instead of editing the lists."
+
+# The sheets allow only the comments '// ADR-NNN <text>' and '// External: <link> <reason>' in Kotlin, so an escape
+# hatch of code-slop stands inside one of them, as in '// ADR-024 code-slop: allow N5 <reason>'.
+[escape-hatch]
+after = ['ADR-\d{3} ', 'External: https?://\S+ ']
 
 # The hook of the agents checks commits, Markdown files, and tests. detekt checks the comments of the Kotlin files in
 # gradle build, so the hook does not check them.
@@ -30,7 +38,9 @@ adr-status-message = "the status is one of Proposed/Rejected/Accepted/Deprecated
 comments = false
 
 # The models read the code by reflection and abstract the numbers by design (doc/adr/012-models-checked-against-the-code.md).
+# A deterministic finding fails the build, and a finding of a heuristic rule, such as I1 and I2, is only reported.
 [tests]
+heuristics = "report"
 baseline = ".claude/code-slop/baseline.tsv"
 exclude = ["models/**"]
 

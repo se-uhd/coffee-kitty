@@ -59,8 +59,9 @@ abstract class CodeSlopTask
                 }
             val text = output.toString(Charsets.UTF_8).trim()
             val violations = result.exitValue == VIOLATIONS
+            val message = listOf(header.get(), text).filter { it.isNotEmpty() }.joinToString("\n")
             when {
-                violations && !ignoreViolations.get() -> throw GradleException(header.get() + "\n" + text)
+                violations && !ignoreViolations.get() -> throw GradleException(message)
                 result.exitValue != 0 && !violations -> throw GradleException(text)
                 text.isNotEmpty() && result.exitValue == 0 -> logger.lifecycle(text)
             }
