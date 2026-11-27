@@ -29,7 +29,7 @@ A rule in prose does not stop an agent from writing more prose. A check that fai
 ## Considered Options
 
 * Keep the rules in `CLAUDE.md` as prose.
-* Check new and changed text only, with the current sizes as ceilings for existing files.
+* Check new and changed text only, with the current sizes as the maximum for existing files.
 * Check all text with fixed limits and shorten the existing files now.
 
 ## Decision(s)
