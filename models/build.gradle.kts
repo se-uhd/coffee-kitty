@@ -5,7 +5,7 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.code.slop.models)
+    implementation(codeSlop.models)
     implementation(libs.plantuml.mit)
     implementation(libs.alloy)
     testImplementation(project(":domain"))

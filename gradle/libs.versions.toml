@@ -42,10 +42,6 @@ jacoco = "0.8.16"
 plantuml = "1.2026.10"
 # The Alloy Analyzer, which checks the Alloy model of the domain model in the models subproject.
 alloy = "6.2.0"
-# The library of se-uhd/code-slop-skill that runs TLC and the Alloy Analyzer and draws the diagrams of the models
-# subproject. It needs PlantUML and the Alloy Analyzer above on the classpath. gradle/verification-metadata.xml holds the
-# checksum of its jar, so a new version needs a new checksum there.
-code-slop = "2026-11"
 # The mutation testing tool PIT. `pitest-tool` is the version of PIT, `pitest-junit5` is the version of its JUnit
 # plugin, and `pitest-plugin` is the version of the Gradle plugin by solidsoft.
 pitest-tool = "1.30.2"
@@ -101,7 +97,6 @@ cucumber-spring = { module = "io.cucumber:cucumber-spring", version.ref = "cucum
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 plantuml-mit = { module = "net.sourceforge.plantuml:plantuml-mit", version.ref = "plantuml" }
 alloy = { module = "org.alloytools:org.alloytools.alloy.dist", version.ref = "alloy" }
-code-slop-models = { module = "de.seuhd.codeslop:code-slop-models", version.ref = "code-slop" }
 
 # Jars of the Gradle plugins that the convention plugins apply by id, for the classpath of build-logic
 dependency-management-plugin = { module = "io.spring.gradle:dependency-management-plugin", version.ref = "dependency-management" }

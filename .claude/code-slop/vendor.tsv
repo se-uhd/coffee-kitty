@@ -1,0 +1,6 @@
+# Files that code-slop 2026-11 copied (code-slop vendor). Do not edit them: code-slop vendor --check fails.
+051c8795b4e8905a0e06fb3e8c6bcb9e8c3f24605906a18763f192637381bff4	.claude/code-slop/catalog/rules/models.toml
+519dcf7c461ea2e25189ede81ed1551df771b2a7ad464e1577fa1b1406aa1bf4	.claude/code-slop/catalog/rules/references.toml
+89175f7c541750673e37fd66eda5dd893c406ded27966839e6c42bccf7c8effb	.claude/code-slop/catalog/rules/tests.toml
+a60f7a224d793ed6d1e40b04e633e0d0351d1ecc7cb1c8e6051b73c30a4145e8	.claude/skills/domain-model/SKILL.md
+f7981f6963d137bb51fcdf3645a9691aefc3729771e45dc20dd5a0208fd48291	.claude/skills/statechart/SKILL.md

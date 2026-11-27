@@ -14,9 +14,9 @@ models against the code.
 
 - The subproject `models` is not a module of the app. Its tests depend on `domain`, and no module depends on it.
 - The library `code-slop-models` of se-uhd/code-slop-skill runs TLC and the Alloy Analyzer and draws the diagrams.
-  Change that code in code-slop-skill, and update the version in `gradle/libs.versions.toml` and the checksum in
-  `gradle/verification-metadata.xml` together. To test a build of the library before its release, run
-  `gradle :models:localRelease` in code-slop-skill and pass
+  Change that code in code-slop-skill, and update the version and the checksum of `http:code-slop-cli` in `mise.toml`
+  and the checksum in `gradle/verification-metadata.xml` together. Gradle reads the version from `mise.toml`. To test
+  a build of the library before its release, run `gradle :models:localRelease` in code-slop-skill and pass
   `-PcodeSlopReleases=file:///path/to/code-slop-skill/models/build/release` to `gradle -Pmodels`.
 - The models are optional. Gradle includes the subproject only with `-Pmodels`, such as `gradle -Pmodels check`, and CI
   includes it only in se-uhd/coffee-kitty, so that students need no TLA+ or Alloy for an assignment.

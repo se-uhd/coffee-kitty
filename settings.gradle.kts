@@ -13,6 +13,19 @@ dependencyResolutionManagement {
     }
 }
 
+// ADR-012 one pin of code-slop: the version of http:code-slop-cli in mise.toml, also for the library code-slop-models
+val codeSlopVersion =
+    file("mise.toml").readLines().firstNotNullOfOrNull {
+        Regex("""^"http:code-slop-cli" = \{ version = "([^"]+)"""").find(it)?.groupValues?.get(1)
+    } ?: error("mise.toml pins no version of http:code-slop-cli")
+dependencyResolutionManagement {
+    versionCatalogs {
+        create("codeSlop") {
+            library("models", "de.seuhd.codeslop", "code-slop-models").version(codeSlopVersion)
+        }
+    }
+}
+
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }

@@ -1,7 +1,0 @@
-# The configuration of code-slop. code-slop vendor copies the skills statechart and domain-model into .claude/skills/,
-# and code-slop vendor --check fails when a copy differs.
-[vendor]
-skills = ["statechart", "domain-model"]
-languages = ["kotlin"]
-launcher = ""
-pi-extension = ""
