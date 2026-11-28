@@ -51,3 +51,5 @@ paths:
   `ErrorPageController` answers the error page `/error` with an `ErrorResponse`, and a direct request with 404.
 - The API reads only JSON, so `application.yaml` turns off the form content filter and the multipart resolver, which
   parsed a body before the security filters or the lookup of the controller function.
+- `ConcreteContentTypeAdvice` refuses a request body whose `Content-Type` has a wildcard with 415, because Spring
+  reads a body of the subtype `*+json` as JSON.

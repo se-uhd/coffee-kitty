@@ -57,8 +57,7 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
 
     /**
      * Returns a 500 with a fixed message for every exception that no other handler maps, and nothing to a client that
-     * disconnected. Spring throws an `IllegalArgumentException` in `HttpHeaders.setContentType` for a wildcard
-     * `Content-Type`, which gets 415, as any media type that the API does not read. Any other one gets 500.
+     * disconnected.
      *
      * @param exception the exception that no other handler maps
      * @param request   the current web request
@@ -67,27 +66,17 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
     fun handleGenericException(
         exception: Exception,
         request: WebRequest
-    ): ResponseEntity<ErrorResponse>? =
-        when {
-            DisconnectedClientHelper.isClientDisconnectedException(exception) -> {
-                log.debug { "The client disconnected on ${describe(request)}: ${exception.javaClass.simpleName}" }
-                null
-            }
-
-            exception is IllegalArgumentException && isRefusedWildcardContentType(exception, request) -> {
-                val status = HttpStatus.UNSUPPORTED_MEDIA_TYPE
-                log.info { "Wildcard Content-Type -> $status on ${describe(request)}" }
-                respond(status, errorBody(status, request, status.reasonPhrase))
-            }
-
-            else -> {
-                log.error(exception) { "Unexpected error on ${describe(request)}" }
-                respond(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                    errorBody(HttpStatus.INTERNAL_SERVER_ERROR, request, "An unexpected error occurred.")
-                )
-            }
+    ): ResponseEntity<ErrorResponse>? {
+        if (DisconnectedClientHelper.isClientDisconnectedException(exception)) {
+            log.debug { "The client disconnected on ${describe(request)}: ${exception.javaClass.simpleName}" }
+            return null
         }
+        log.error(exception) { "Unexpected error on ${describe(request)}" }
+        return respond(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            errorBody(HttpStatus.INTERNAL_SERVER_ERROR, request, "An unexpected error occurred.")
+        )
+    }
 
     /**
      * Returns a 400, or the status of Tomcat such as 413, for a form body that Tomcat cannot decode or read. The log
@@ -210,12 +199,5 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
         private const val MAX_LOGGED_LENGTH = 500
     }
 }
-
-private fun isRefusedWildcardContentType(
-    exception: IllegalArgumentException,
-    request: WebRequest
-): Boolean =
-    '*' in request.getHeader(HttpHeaders.CONTENT_TYPE).orEmpty().substringBefore(';') &&
-        exception.stackTrace.any { it.className == HttpHeaders::class.java.name && it.methodName == "setContentType" }
 
 private fun WebRequest.servletRequest(): HttpServletRequest = (this as ServletWebRequest).request

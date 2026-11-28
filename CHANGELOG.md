@@ -77,6 +77,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - The history of `main` follows Conventional Commits.
 - An accepted ADR that a later ADR changes in part has the status "Accepted, amended by [ADR-NNN](NNN-name.md)"
   (ADR 017).
+- `ConcreteContentTypeAdvice` refuses a request body with a wildcard in its `Content-Type` with 415, because Spring
+  Boot 4.2 reads the subtype `*+json` as JSON. `GlobalExceptionHandler` no longer maps the exception of Boot 4.1.
 
 ### Removed
 
