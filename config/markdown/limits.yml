@@ -16,6 +16,9 @@ files:
   - glob: ".claude/skills/*/references/*.md"
     maxLines: 200
     source: "a copy of code-slop vendor, which code-slop checks (ADR 013)"
+  - glob: ".claude/code-slop/catalog/rules/ai-slop/*.md"
+    maxLines: 800
+    source: "the copy of the writing rules of ai-slop-skill that code-slop vendor writes for review-writing (ADR 013)"
   - glob: ".claude/code-slop/catalog/**/*.md"
     maxLines: 200
     source: "a copy of code-slop vendor, which code-slop checks (ADR 013)"

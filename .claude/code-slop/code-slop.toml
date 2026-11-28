@@ -47,6 +47,6 @@ exclude = ["models/**"]
 # code-slop vendor copies these skills into .claude/skills/, the launcher of the hooks into .claude/hooks/, and the
 # catalogs into .claude/code-slop/catalog/.
 [vendor]
-skills = ["review-tests", "review-tests-diff", "review-comments", "statechart", "domain-model"]
+skills = ["review-tests", "review-tests-diff", "review-comments", "review-writing", "statechart", "domain-model"]
 languages = ["kotlin"]
 pi-extension = ".pi/extensions/code-slop.ts"
