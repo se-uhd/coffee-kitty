@@ -5,7 +5,7 @@
 ### Status
 
 Accepted, amended by [ADR-018](018-limits-for-requirements-and-openapi-texts.md), amended by
-[ADR-023](023-static-analysis-in-the-build.md)
+[ADR-023](023-static-analysis-in-the-build.md), amended by [ADR-026](026-summary-sentence-of-a-commit-message.md)
 
 ### Date
 

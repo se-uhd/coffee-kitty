@@ -142,8 +142,9 @@ most recent `## [x.y.z]` header, which `scripts/check-version-sync.sh` checks in
 - Write the subject as a Conventional Commit, `type(scope): description`, with at most 72 characters and one of the
   types feat, fix, docs, refactor, test, build, ci, chore, perf, and revert.
 - Write a body of 1 to 5 bullets of at most 2 lines of 72 characters that state the reason for the change, then the
-  trailers. End every commit message that Claude Code writes with the `Co-Authored-By:` trailer from the harness
-  instructions.
+  trailers. One sentence of at most 25 words on at most 2 lines may summarize the change before the bullets, followed
+  by a blank line (ADR 026). End every commit message that Claude Code writes with the `Co-Authored-By:` trailer from
+  the harness instructions.
 - Write for a reader of `git log` who cannot read your notes. Never cite a reference that is not in the repository,
   such as the id of a review finding. Group related work into a few cohesive commits.
 - `scripts/check-commit-message.sh` checks the format, `mise install` enables it as a Git hook (`mise.toml`), and

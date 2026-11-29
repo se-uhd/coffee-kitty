@@ -16,6 +16,16 @@ expect() {
     fi
 }
 
+# The words w1 to w<count>, 13 on a line, for a summary of a given length.
+words() {
+    local count=$1 i text=w1
+    for ((i = 2; i <= count; i++)); do
+        if (((i - 1) % 13 == 0)); then text+='\n'; else text+=' '; fi
+        text+="w$i"
+    done
+    printf '%s' "$text"
+}
+
 valid='fix(data): name the SQL state of a refused value\n\n- PostgreSQL refuses NUL with SQL state 22021, a data\n  exception.\n- The message now names the SQL state.\n'
 expect pass "bullets" "$valid"
 expect pass "bullets and trailer" "${valid}\nCo-Authored-By: Claude <noreply@anthropic.com>\n"
@@ -26,13 +36,29 @@ expect pass "carriage returns" 'docs: fix a typo\r\n\r\n- Correct the name of th
 expect pass "five bullets" 'chore: tidy\n\n- a\n- b\n- c\n- d\n- e\n'
 expect pass "72 characters" "docs: $(printf 'x%.0s' {1..66})\n\n- a\n"
 expect pass "umlauts count as one character" "docs: $(printf 'ä%.0s' {1..66})\n\n- a\n"
+expect pass "summary" 'docs: fix a typo\n\nThe README named the wrong task.\n\n- Correct the name of the task.\n'
+expect pass "summary of two lines and trailers" 'docs: fix a typo\n\nThe README named the wrong task of the build,\nwhich the check runs.\n\n- a\n\nCo-Authored-By: Claude <noreply@anthropic.com>\n'
+expect pass "abbreviation and version number in the summary" 'build: pin the jar\n\nThe hooks run version 1.6.0 of the jar, e.g. in the commit-msg hook.\n\n- a\n'
+expect pass "summary of 25 words" "docs: fix a typo\n\n$(words 25).\n\n- a\n"
+expect pass "code span of three words counts as one" "docs: fix a typo\n\n$(words 24) \`gradle check --offline\`.\n\n- a\n"
+expect pass "summary line of 72 characters" "docs: fix a typo\n\nThe README named\n$(printf 'x%.0s' {1..71}).\n\n- a\n"
 expect fail "no type" 'Name the SQL state of a refused value\n\n- a\n'
 expect fail "unknown type" 'feature: add a chart\n\n- a\n'
 expect fail "subject of 73 characters" "docs: $(printf 'x%.0s' {1..67})\n\n- a\n"
 expect fail "period at the end" 'docs: fix a typo.\n\n- a\n'
 expect fail "no body" 'docs: fix a typo\n'
 expect fail "no blank line" 'docs: fix a typo\n- a\n'
-expect fail "paragraph body" 'docs: fix a typo\n\nThe README named the wrong task.\n'
+expect fail "summary without bullets" 'docs: fix a typo\n\nThe README named the wrong task.\n'
+expect fail "summary and trailers without bullets" 'docs: fix a typo\n\nThe README named the wrong task.\n\nCo-Authored-By: Claude <noreply@anthropic.com>\n'
+expect fail "summary without the blank line" 'docs: fix a typo\n\nThe README named the wrong task.\n- Correct the name of the task.\n'
+expect fail "summary without a period" 'docs: fix a typo\n\nThe README named the wrong task\n\n- Correct the name of the task.\n'
+expect fail "summary of two sentences" 'docs: fix a typo\n\nThe README named the wrong task. It is fixed.\n\n- a\n'
+expect fail "summary of 26 words" "docs: fix a typo\n\n$(words 26).\n\n- a\n"
+expect fail "summary of three lines" 'docs: fix a typo\n\nThe README\nnamed the\nwrong task.\n\n- a\n'
+expect fail "summary line of 73 characters" "docs: fix a typo\n\nThe README named\n$(printf 'x%.0s' {1..72}).\n\n- a\n"
+expect fail "two paragraphs before the bullets" 'docs: fix a typo\n\nThe README named the wrong task.\n\nIt is fixed.\n\n- a\n'
+expect fail "bullet before the summary" 'docs: fix a typo\n\n- Correct the name of the task.\n\nThe README named the wrong task.\n'
+expect fail "blank line between the bullets after a summary" 'chore: tidy\n\nThe build was slow.\n\n- a\n\n- b\n'
 expect fail "six bullets" 'chore: tidy\n\n- a\n- b\n- c\n- d\n- e\n- f\n'
 expect fail "bullet of three lines" 'chore: tidy\n\n- a\n  b\n  c\n'
 expect fail "line of 73 characters" "chore: tidy\n\n- $(printf 'x%.0s' {1..71})\n"

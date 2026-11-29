@@ -80,6 +80,7 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   statement by statement with the old version.
 - GLOSSARY.md defines each term after ISO 704, in tables with the identifiers and the source of each term.
 - The history of `main` follows Conventional Commits.
+- The body of a commit message may open with one sentence of at most 25 words that summarizes the change (ADR 026).
 - An accepted ADR that a later ADR changes in part has the status "Accepted, amended by [ADR-NNN](NNN-name.md)"
   (ADR 017).
 - `ConcreteContentTypeAdvice` refuses a request body with a wildcard in its `Content-Type` with 415, because Spring

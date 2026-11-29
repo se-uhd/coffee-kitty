@@ -178,7 +178,8 @@ push to `main`, the workflow `.github/workflows/dependency-submission.yml` submi
 ## Commit messages
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), with a subject such as
-`fix(data): name the SQL state of a refused value` and a body of bullets (`doc/adr/013-limits-for-text.md`).
+`fix(data): name the SQL state of a refused value` and a body of bullets (`doc/adr/013-limits-for-text.md`), which one
+sentence that summarizes the change may open (`doc/adr/026-summary-sentence-of-a-commit-message.md`).
 `scripts/check-commit-message.sh` checks a message, and `mise install` enables it as a Git hook in your clone. Without
 mise, enable the hook with:
 
