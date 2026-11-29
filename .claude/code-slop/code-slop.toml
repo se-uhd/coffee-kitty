@@ -37,12 +37,13 @@ after = ['ADR-\d{3} ', 'External: https?://\S+ ']
 [hook]
 comments = false
 
-# The models read the code by reflection and abstract the numbers by design (doc/adr/012-models-checked-against-the-code.md).
 # A deterministic finding fails the build, and a finding of a heuristic rule, such as I1 and I2, is only reported.
 [tests]
 heuristics = "report"
 baseline = ".claude/code-slop/baseline.tsv"
-exclude = ["models/**"]
+exclude = [
+  { path = "models/**", reason = "The models read the code by reflection and abstract the numbers by design (doc/adr/012-models-checked-against-the-code.md)." },
+]
 
 # code-slop vendor copies these skills into .claude/skills/, the launcher of the hooks into .claude/hooks/, and the
 # catalogs into .claude/code-slop/catalog/.

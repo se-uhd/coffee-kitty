@@ -50,10 +50,12 @@ val order = Order(createdAt = Instant.parse("2026-11-27T10:00:00Z"))
 [[rule]]
 id = "N8"
 bad = '''
+runCatching { assertThat(service.count()).isEqualTo(1) }
 runCatching { service.order(1) }
 '''
 good = '''
 service.order(1)
+assertThat(service.count()).isEqualTo(1)
 '''
 
 [[rule]]
@@ -153,3 +155,7 @@ reason = "The assertions of the profiles are synchronous, and coroutine tests ru
 [[not-applicable]]
 id = "N6"
 reason = "JUnit has no mark that runs one test alone."
+
+[diff]
+assertions = ['\bassert\s*\(']
+build-files = ["gradle.properties", "*.gradle", "*.gradle.kts", "pom.xml", "codecov.yml", "codecov.yaml"]
