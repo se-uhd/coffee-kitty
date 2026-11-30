@@ -19,8 +19,8 @@ fi
 
 root=$(git rev-parse --show-toplevel)
 status=0
-# The runner of code-slop finds Java and the jar of mise.toml, also without mise on the PATH, and exits 0 with a note
-# when they are missing, because CI checks the commits again (docs/consumers.md of code-slop).
+# The runner of code-slop finds Java and the jar of mise.toml, also without mise on the PATH, and exits 1 with a note
+# when they are missing, so that the commit stops (docs/consumers.md of code-slop).
 "$(dirname "$0")/../.claude/hooks/code-slop.sh" check-commit --root "$root" "${target[@]}" >&2 || status=$?
 # code-slop exits with 2 for a violation, and this script has always exited with 1.
 ((status == 0)) || exit 1

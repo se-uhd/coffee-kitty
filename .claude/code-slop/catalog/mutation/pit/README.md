@@ -19,7 +19,7 @@ code-slop mutation --tool pit build/reports/pitest/mutations.xml
 Without the full matrix, PIT names only the first killing test of a mutant, so the summary reports the tests that kill
 no mutant as unknown. The mutation score is the share of killed mutants, and the test strength leaves out the mutants
 that no test covers. PIT does not mutate the arguments of annotations or inlined constants, so it cannot find the cases
-of rule T2b.
+of rule `boundary-from-production-constant`.
 
 ## Choose the classes of a change
 
@@ -39,8 +39,9 @@ code-slop mutation --tool pit --targets --since <commit of the full run> --base 
     build/pit-reports/cli.xml
 ```
 
-The command reads the class files of `build/classes` of the project, so the classes of the change have to be compiled
-first. It prints the classes as a list for `-PpitTargets`:
+The command reads the class files of the project in `build/classes` of Gradle and in `target/classes` and
+`target/test-classes` of Maven, so the classes of the change have to be compiled first. It prints the classes as a list
+for `-PpitTargets`:
 
 - those of each main file that changed since the commit, with the classes that Kotlin generates there for an inlined
   lambda;

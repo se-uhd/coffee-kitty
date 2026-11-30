@@ -39,8 +39,9 @@ The second option:
   are the limit of a bullet in ADR 013.
 * The first paragraph of the body is the summary when its first line starts with no space, `-`, `*`, or `+`. An
   abbreviation such as `e.g.` and a version such as 1.6.0 do not end the sentence, and a code span counts as one word.
-* code-slop checks the summary as its rule CO10, with the defaults of `max-summary-words` and `max-summary-lines`, so
-  `.claude/code-slop/code-slop.toml` sets neither key. `scripts/test-check-commit-message.sh` tests each limit.
+* code-slop checks the summary as its rule `short-summary-sentence`, with the defaults of `max-summary-words` and
+  `max-summary-lines`, so `.claude/code-slop/code-slop.toml` sets neither key. `scripts/test-check-commit-message.sh`
+  tests each limit.
 
 ## Consequences
 

@@ -10,10 +10,10 @@ files:
   - glob: ".claude/rules/*.md"
     maxLines: 100
     source: "decision of 2026-11-26 in ADR 013"
-  - glob: ".claude/skills/*/SKILL.md"
+  - glob: "{.claude,.agents}/skills/*/SKILL.md"
     maxLines: 500
     source: "Anthropic, skill authoring best practices: keep SKILL.md under 500 lines"
-  - glob: ".claude/skills/*/references/*.md"
+  - glob: "{.claude,.agents}/skills/*/references/*.md"
     maxLines: 200
     source: "a copy of code-slop vendor, which code-slop checks (ADR 013)"
   - glob: ".claude/code-slop/catalog/rules/ai-slop/*.md"

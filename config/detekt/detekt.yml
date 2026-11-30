@@ -2,10 +2,14 @@
 # with the defaults to its Kotlin sources, and the task detektBuildLogic of the root project to build-logic and the
 # Gradle scripts (doc/adr/023-static-analysis-in-the-build.md). The comment rules are those of
 # doc/adr/013-limits-for-text.md.
-campus-coffee-comments:
+code-slop-comments:
   active: true
+  # ADR-013 KDoc is required only on the interfaces in a package ports, their functions, and the *Properties classes
   UndocumentedContract:
     active: true
+    packages: [ports]
+    classSuffixes: [Properties]
+    classAnnotations: []
   UndocumentedFunctionParameter:
     active: true
   KDocLength:

@@ -10,11 +10,16 @@ url = "https://docs.junit.org/5.11.4/user-guide/index.html#writing-tests-classes
 quote = "must not return a value (except @TestFactory methods which are required to return a value)"
 
 [[rule]]
-id = "N1"
+id = "runner-skips-test-form"
 references = ["junit-user-guide"]
 bad = '''
+import org.assertj.core.api.Assertions.assertThat
+
 @Test
 fun `adds the price`() = assertThat(cart.total()).isEqualTo(300)
+
+@Test
+fun `keeps the total`() = checkTotal(cart, 300)
 '''
 good = '''
 @Test
@@ -27,11 +32,14 @@ fun `runs a coroutine`() = runTest {
     assertThat(cart.total()).isEqualTo(300)
 }
 
+@Test
+fun `compares the total`() = assertEquals(300, cart.total())
+
 private fun total(): Int = 300
 '''
 
 [[rule]]
-id = "N5"
+id = "skip-without-reason"
 bad = '''
 @Disabled
 @Test
@@ -51,7 +59,7 @@ fun `rejects a negative price`() {
 '''
 
 [[rule]]
-id = "N8"
+id = "swallowed-failure"
 bad = '''
 @Test
 fun `stores the order`() {
@@ -70,7 +78,7 @@ fun `stores the order`() {
 '''
 
 [[rule]]
-id = "N9"
+id = "broad-expected-failure"
 bad = '''
 assertThrows<Exception> { service.order(-1) }
 '''
@@ -79,7 +87,7 @@ assertThrows<InvalidQuantityException> { service.order(-1) }
 '''
 
 [[rule]]
-id = "F6"
+id = "retry-hides-flaky-test"
 bad = '''
 @RetryingTest(3)
 fun `sends the mail`() {
@@ -92,7 +100,7 @@ fun `sends the mail`() {
 '''
 
 [[rule]]
-id = "T3"
+id = "always-passing-test"
 bad = '''
 assertTrue(true)
 assertEquals(total, total)
@@ -102,15 +110,15 @@ assertEquals(300, cart.total())
 '''
 
 [[not-applicable]]
-id = "I2"
+id = "checks-calls-not-outcome"
 reason = "JUnit has no test doubles, so it counts no calls."
 
 [[not-applicable]]
-id = "I4b"
+id = "searches-console-for-log-level"
 reason = "JUnit gives a test no access to the console output."
 
 [[not-applicable]]
-id = "N4"
+id = "assertion-without-check"
 reason = "A JUnit assertion checks when it is called, so it has no builder that needs a final call."
 
 [diff]

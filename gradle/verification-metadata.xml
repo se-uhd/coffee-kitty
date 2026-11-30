@@ -10,17 +10,17 @@
    <components>
       <component group="de.seuhd.codeslop" name="code-slop-cli" version="2026-11">
          <artifact name="code-slop-cli-2026-11.jar">
-            <sha256 value="c6c908ee13e24620a4601c2fffffa3e58bc9ef98f8648bbb45bb7b1f100e89bd" origin="the SHA-256 checksum of the release asset"/>
+            <sha256 value="ae387def3141c5b530e74fffa292ec19275db94c13286e590ce7f63213a593ec" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
       <component group="de.seuhd.codeslop" name="code-slop-detekt" version="2026-11">
          <artifact name="code-slop-detekt-2026-11.jar">
-            <sha256 value="153675561d7c16d127717ade92e3b875427940b769541ed66b74c10b258da241" origin="the SHA-256 checksum of the release asset"/>
+            <sha256 value="d21cc5f6963dbf1697a9bee6025116307b3b2fa8cd9e6f8c0c3e76f250737f94" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
       <component group="de.seuhd.codeslop" name="code-slop-models" version="2026-11">
          <artifact name="code-slop-models-2026-11.jar">
-            <sha256 value="254229be71494413b305688471a965f5ceb41f8edb0ee904ce5d360c90fca294" origin="the SHA-256 checksum of the release asset"/>
+            <sha256 value="547b25d5dc5b54a21abc8a40bd4937f3982cb75f927c6acd806256ddb2c616de" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
    </components>

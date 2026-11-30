@@ -10,8 +10,8 @@ metadata:
 # Review of the tests of a change
 
 This skill reviews the tests of one change: the lines between a base and the working tree. It finds what the review of
-a whole repository finds in the changed tests, and two patterns that only a diff shows: an expected value that changes
-together with the code that it checks, and a change that weakens a test.
+a whole repository finds in the changed tests. It also finds two patterns that only a diff shows: an expected value
+that changes together with the code that it checks, and a change that weakens a test.
 
 ## Client and paths
 
@@ -38,23 +38,27 @@ Git repository, stop and suggest `/code-slop:review-tests`.
    on stdout. Every error is a finding unless you show that the scanner is wrong. Judge each candidate as in
    `review-tests`.
 
-3. **Rules of a diff.** Read the rules of group A in `rules/tests.toml`:
-   - A1: An expected value of a test changes in the same diff as the production code that computes it. Ask which
-     requirement explains the new value. Without one, the agent may have copied the output of the code into the test.
-   - A2: A change weakens a test. It removes an assertion, adds a skip, broadens an expected exception, lowers a
-     threshold in a build file, or adds an exemption or a baseline entry. Check that each reason holds.
-   - A3 belongs to the comment catalog: comments that narrate the steps of a test.
+3. **Rules of a diff.** Read the rules of the group `changes-that-weaken-tests` in `rules/tests.toml`:
+   - `expected-value-follows-code`: An expected value of a test changes in the same diff as the production code that
+     computes it. Ask which requirement explains the new value. Without one, the agent may have copied the output of the
+     code into the test.
+   - `change-weakens-test`: A change weakens a test. It removes an assertion, adds a skip, broadens an expected
+     exception, lowers a threshold in a build file, or adds an exemption or a baseline entry. Check that each reason
+     holds.
+   - `comments-narrate-test-steps` belongs to the comment catalog: comments that narrate the steps of a test.
 
 4. **Judgment.** For each changed test, apply the rules of `review-tests` step 4 to the changed lines and the lines
    that they depend on. For changed production code without a changed test, name the behavior that no test checks
-   (G1 when stored data depends on it).
+   (`derivation-without-golden-test` when stored data depends on it).
 
-5. **Confirmation.** In a detached scratch worktree of the working tree (commit nothing in the user's checkout; copy
-   the changed files into the worktree), revert or break each changed production line that a new test claims to
-   check, run the new test, and record whether it fails. A test that still passes is a T finding.
+5. **Confirmation.** Create a detached scratch worktree of the working tree, and copy the changed files into it.
+   Commit nothing in the checkout of the user. In the worktree, revert or break each changed production line that a new
+   test claims to check, run the new test, and record whether it fails. A test that still passes is a T finding.
 
 6. **Report.** Write `build/code-slop/review-tests-diff.md` with the template, with the base in the scope section and
-   the A findings in a table of their own. Git and the Markdown checks ignore `build/`. Do not commit the report.
+   the A findings in a table of their own. Before you write, run `git check-ignore -q` on the path. If Git does not
+   ignore it, as in a repository that tracks a folder `build/`, tell the user that the report is an untracked file, or
+   write it to a path that the user names. Do not commit the report.
 
 7. **Stop.** Do not change the tests. Give the user the path of the report, the counts, and the most important
    findings.

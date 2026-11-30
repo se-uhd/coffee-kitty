@@ -1,6 +1,12 @@
 # The configuration of code-slop (doc/adr/013-limits-for-text.md). The keys of [commit] and [markdown] keep the rules of
 # scripts/check-commit-message.sh and of the task markdownLimits as they were before code-slop.
 [commit]
+body = "bullets"
+body-required = true
+scope-pattern = "[a-z0-9-]+"
+max-subject = 72
+max-line = 72
+subject-period = false
 skip-authors = ["*dependabot*"]
 advice = "Write the message as doc/adr/013-limits-for-text.md describes, for example:"
 example = [
@@ -24,11 +30,12 @@ adr-status-message = "the status is one of Proposed/Rejected/Accepted/Deprecated
 
 # The old task ruleIndexCheck reported a stale list on its own, with this message.
 [markdown.rule-index]
+command = "gradle ruleIndex"
 in-limits = false
 stale-message = "The lists of the rule files in {targets} differ from the front matter of .claude/rules/*.md. Run gradle ruleIndex instead of editing the lists."
 
-# The sheets allow only the comments '// ADR-NNN <text>' and '// External: <link> <reason>' in Kotlin, so an
-# exemption comment of code-slop is one of these comments, as in '// ADR-024 code-slop: allow N5 <reason>'.
+# The sheets allow only the comments '// ADR-NNN <text>' and '// External: <link> <reason>' in Kotlin, so an exemption
+# comment of code-slop is one of these comments, as in '// ADR-024 code-slop: allow skip-without-reason <reason>'.
 [exemptions]
 after = ['ADR-\d{3} ', 'External: https?://\S+ ']
 
@@ -37,7 +44,8 @@ after = ['ADR-\d{3} ', 'External: https?://\S+ ']
 [hook]
 comments = false
 
-# A deterministic finding fails the build, and a finding of a heuristic rule, such as I1 and I2, is only reported.
+# A deterministic finding fails the build, and a finding of a heuristic rule, such as `repeats-production-text` and
+# `checks-calls-not-outcome`, is only reported.
 [tests]
 heuristics = "report"
 baseline = ".claude/code-slop/baseline.tsv"
@@ -45,8 +53,8 @@ exclude = [
   { path = "models/**", reason = "The models read the code by reflection and abstract the numbers by design (doc/adr/012-models-checked-against-the-code.md)." },
 ]
 
-# code-slop vendor copies these skills into .claude/skills/, the launcher of the hooks into .claude/hooks/, and the
-# catalogs into .claude/code-slop/catalog/.
+# code-slop vendor copies these skills into .claude/skills/ for Claude Code and into .agents/skills/ for Codex and pi,
+# the launcher of the hooks into .claude/hooks/, and the catalogs into .claude/code-slop/catalog/.
 [vendor]
 skills = ["review-tests", "review-tests-diff", "review-comments", "review-writing", "statechart", "domain-model"]
 languages = ["kotlin"]
