@@ -1,6 +1,10 @@
 [tools]
-java = 'temurin-25'
-gradle = '9.9'
+# Each tool has its exact version, so that every machine and CI build with the same tools. With a prefix such as '9.9',
+# mise takes the newest version that matches, so a machine with an older patch builds with other tools than CI.
+# gradle/wrapper/gradle-wrapper.properties names the same Gradle for IntelliJ IDEA and Qodana, which do not read
+# mise.toml.
+java = 'temurin-25.0.5.1+2.0.LTS'
+gradle = '9.9.3'
 # actionlint checks the syntax and the shell of the workflows, and zizmor their security (.github/workflows/build.yml).
 # mise install warns that the short name actionlint is deprecated, so the entry names the backend aqua.
 "aqua:rhysd/actionlint" = '1.7.12'

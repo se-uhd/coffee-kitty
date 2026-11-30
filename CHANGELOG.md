@@ -85,6 +85,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   (ADR 017).
 - `ConcreteContentTypeAdvice` refuses a request body with a wildcard in its `Content-Type` with 415, because Spring
   Boot 4.2 reads the subtype `*+json` as JSON. `GlobalExceptionHandler` no longer maps the exception of Boot 4.1.
+- `mise.toml` pins the exact versions of Java and Gradle, and `gradle/wrapper/gradle-wrapper.properties` names the
+  same Gradle for IntelliJ IDEA and Qodana. The repository still has no wrapper scripts.
 
 ### Removed
 

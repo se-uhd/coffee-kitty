@@ -22,8 +22,8 @@ paths:
 - Declare every Maven repository in `settings.gradle.kts` or `build-logic/settings.gradle.kts`. `FAIL_ON_PROJECT_REPOS`
   fails the build when a build script declares a repository. IntelliJ IDEA marks `repositoriesMode` and `repositories`
   as unstable, because Gradle annotates them with `@Incubating`, and Gradle has no stable alternative.
-- The `java` entry of the version catalog sets the Java toolchain and the Kotlin `jvmTarget`, and `mise.toml` pins the
-  same major version. No tool copies the version from one file to the other, so change both files together.
+- The `java` entry of the version catalog sets the Java toolchain and the Kotlin `jvmTarget`, and `mise.toml` pins a
+  JDK of the same major version. No tool copies the version from one file to the other, so change both files together.
 - The root `gradle.properties` turns on the configuration cache. A task action must not reference a top-level value of
   its build script or a `Configuration`. Copy such a value into a local `val` first, and wrap a `Configuration` in
   `files(...)`.

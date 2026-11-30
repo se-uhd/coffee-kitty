@@ -60,7 +60,7 @@ and `detektBuildLogic` applies detekt with the comment rules of code-slop to `bu
 ## Prerequisites
 
 - Java 25, Gradle 9.9, and TLC, the model checker of TLA+, which [mise](https://mise.jdx.dev/) installs from
-  `mise.toml`. The repository has no Gradle wrapper. Only `gradle -Pmodels build` runs TLC on the models in `models/`.
+  `mise.toml`. The repository has no `gradlew`. Only `gradle -Pmodels build` runs TLC on the models in `models/`.
 - Docker, for the local PostgreSQL database and for the tests that use Testcontainers.
 
 `gradle/gradle-daemon-jvm.properties` requires JDK 25 for the Gradle daemon, the background process that runs the
@@ -117,9 +117,9 @@ exists, the app stores a bootstrap admin on startup from the environment variabl
 ## IntelliJ IDEA
 
 Open the root directory of the repository with `File` -> `Open`, and choose `Trust Project` when IntelliJ asks. Until
-step 2, IntelliJ loads the project with a Gradle version of its choice, because the repository has no Gradle wrapper.
-Ignore any offer to switch to another Gradle version. If IntelliJ creates `gradlew`, `gradlew.bat`, and
-`gradle/wrapper/`, delete them, because `./gradlew` would run a different Gradle version than the one in `mise.toml`.
+step 2, IntelliJ loads the project with the Gradle version that `gradle/wrapper/gradle-wrapper.properties` and
+`mise.toml` name. Ignore any offer to switch to another Gradle version. If IntelliJ creates `gradlew` and `gradlew.bat`,
+delete them, because the repository runs Gradle through mise and has no wrapper scripts.
 
 1. Under `File` -> `Project Structure` -> `Project`, set `SDK` to the Temurin JDK 25. If the list does not contain
    this JDK, add it with `Add SDK` and the path that `mise where java` prints. The optional

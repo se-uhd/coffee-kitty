@@ -1,10 +1,9 @@
-# Dependabot does not read mise.toml, so this workflow checks the tools that mise.toml pins (the JDK and Gradle). Every
-# Monday, the workflow runs `mise outdated --bump`. It opens or updates an issue when a pin no longer covers the newest
-# release, e.g., the pin `gradle = '9.8'` after the release of Gradle 9.9. The workflow does not report a newer release
-# within a pin, e.g., Gradle 9.9.1 under `gradle = '9.9'`. CI installs such a release without a change to mise.toml, and
-# `mise upgrade` installs it on a developer machine. The workflow only reports, and a developer bumps the pin in
-# mise.toml by hand. The same workflow runs in the coffee app of SE@UHD. mise cannot look up newer releases of
-# `http:tla2tools`, which pins a release of TLA+ by URL and checksum, so the workflow does not report them.
+# Dependabot does not read mise.toml, so this workflow checks the tools that mise.toml pins, such as the JDK and Gradle.
+# Every Monday, the workflow runs `mise outdated --bump`. mise.toml pins the exact version of each tool, so the workflow
+# opens or updates an issue when a tool has a newer release than its pin, e.g., Gradle 9.9.4 after the pin
+# `gradle = '9.9.3'`. The workflow only reports, and a developer bumps the pin in mise.toml by hand. The same workflow
+# runs in the coffee app of SE@UHD. mise cannot look up newer releases of `http:tla2tools`, which pins a release of TLA+
+# by URL and checksum, so the workflow does not report them.
 name: mise outdated
 
 on:
@@ -56,7 +55,7 @@ jobs:
             report_json='{}'
           fi
 
-          # A null `bump` means that the newest release is within the pin and that mise.toml needs no change.
+          # A null `bump` means that the pin names the newest release and that mise.toml needs no change.
           actionable="$(printf '%s' "$report_json" | jq -c '[to_entries[].value | select(.bump != null)]')"
           count="$(printf '%s' "$actionable" | jq 'length')"
           existing="$(gh issue list --label mise-outdated --state open --json number --jq '.[0].number // empty')"
@@ -65,7 +64,7 @@ jobs:
             echo "No pin in mise.toml needs a bump."
             if [ -n "$existing" ]; then
               gh issue close "$existing" \
-                --comment "Closed automatically: every pin in mise.toml covers the newest release."
+                --comment "Closed automatically: every pin in mise.toml names the newest release."
               echo "Closed issue #$existing"
             fi
             exit 0
@@ -80,10 +79,12 @@ jobs:
           table="$(printf '%s' "$actionable" | jq -r '.[] | "\(.name)\t\(.requested)\t\(.latest)\t\(.bump)"')"
           # The backslashes keep the backticks, which mark code in Markdown, from running as commands.
           fence="\`\`\`"
-          intro="A pin in \`mise.toml\` no longer covers the newest release of its tool:"
-          advice="Bump the pin in \`mise.toml\`, update the version in \`README.md\` (section Prerequisites and the"
-          advice="$advice Gradle directory for IntelliJ IDEA), and run \`mise install\`. This issue is updated every"
-          advice="$advice Monday and closes automatically once every pin covers the newest release."
+          intro="A tool of \`mise.toml\` has a newer release than its pin:"
+          advice="Bump the pin in \`mise.toml\`, and for Gradle also the version and the checksum in"
+          advice="$advice \`gradle/wrapper/gradle-wrapper.properties\`. Update the version in \`README.md\`"
+          advice="$advice (section Prerequisites and the Gradle directory for IntelliJ IDEA), and run"
+          advice="$advice \`mise install\`. This issue is updated every Monday and closes automatically once"
+          advice="$advice every pin names the newest release."
           body="$(printf '%s\n\n%s\ntool\tpinned\tlatest\tbump-to\n%s\n%s\n\n%s' \
             "$intro" "$fence" "$table" "$fence" "$advice")"
 

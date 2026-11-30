@@ -82,8 +82,9 @@ plugins.
 
 ## Commands
 
-Run Gradle as `mise exec -- gradle ...` or in a shell with mise activated. The project has no Gradle wrapper, and mise
-installs Java, Gradle, and TLC from `mise.toml`. The dev database and the Testcontainers tests need Docker.
+Run Gradle as `mise exec -- gradle ...` or in a shell with mise activated. The project has no Gradle wrapper scripts,
+and mise installs Java, Gradle, and TLC in the exact versions of `mise.toml`. The dev database and the Testcontainers
+tests need Docker.
 
 ```shell
 gradle build                                                 # compile, every check and test, coverage check

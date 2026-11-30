@@ -4,7 +4,7 @@
 # graph.
 #
 # This workflow replaces the automatic dependency submission of GitHub. The automatic submission runs `./gradlew help`
-# or `gradle help` and fails on this project. The project has no Gradle wrapper, because mise provides Gradle.
+# or `gradle help` and fails on this project. The project has no wrapper scripts, because mise provides Gradle.
 name: Dependency submission
 
 on:
@@ -37,8 +37,8 @@ jobs:
       # of the same Gradle release.
       - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
 
-      # mise.toml pins Gradle to a major.minor prefix, but the action below needs an exact release. Read the exact
-      # version from the Gradle that mise installed.
+      # The action below needs the exact release of Gradle. Read it from the Gradle that mise installed from the pin of
+      # mise.toml.
       - name: Resolve the exact Gradle version
         id: gradle
         run: echo "version=$(gradle --version | awk '/^Gradle /{print $2}')" >> "$GITHUB_OUTPUT"

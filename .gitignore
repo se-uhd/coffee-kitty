@@ -31,10 +31,11 @@ out/
 build/
 # Every Gradle build writes session markers of the Kotlin daemon into this directory.
 .kotlin/
-# The repository has no Gradle wrapper, because mise provides Gradle. Ignore the wrapper files that IntelliJ generates.
+# The repository has no wrapper scripts, because mise provides Gradle, and gradle/wrapper/gradle-wrapper.properties
+# only names the Gradle of mise.toml for IntelliJ IDEA and Qodana. Ignore the wrapper files that IntelliJ generates.
 gradlew
 gradlew.bat
-gradle/wrapper/
+gradle/wrapper/gradle-wrapper.jar
 
 ###############
 # Claude Code #
