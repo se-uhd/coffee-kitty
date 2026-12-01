@@ -28,6 +28,10 @@ style:
   # ADR-023 a rule that matches an inspection of Qodana, needs no type resolution, and is inactive by default
   UseIfInsteadOfWhen:
     active: true
+  # ADR-030 the limit of 120 characters holds for the lines inside a string as well, which ktlint leaves out
+  MaxLineLength:
+    active: true
+    excludeRawStrings: false
   ForbiddenComment:
     active: true
     comments:

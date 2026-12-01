@@ -4,7 +4,8 @@
 
 ### Status
 
-Accepted, amended by [ADR-028](028-minimums-of-pit-for-more-mutants.md)
+Accepted, amended by [ADR-028](028-minimums-of-pit-for-more-mutants.md), amended by
+[ADR-030](030-line-length-inside-strings.md)
 
 ### Date
 
@@ -134,6 +135,8 @@ warning, and the metaspace grew by about 16 MB per build.
 ### Line length: 120 characters (`.editorconfig`)
 
 120 is the default right margin of IntelliJ IDEA. Without the setting, the code style `ktlint_official` allows 140.
+On 2026-12-01, no line of the 207 Kotlin files and Gradle scripts had more than 120 characters, also inside strings,
+and 110 lines had exactly 120.
 
 ### Length of a logged text: 500 characters (`GlobalExceptionHandler`)
 

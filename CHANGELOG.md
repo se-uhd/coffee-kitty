@@ -20,6 +20,7 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - `CucumberTests` runs the acceptance scenarios of FR-4 and FR-10 in `deposit.feature`, which no longer have the tag
   `@unimplemented`.
 - PIT fails at the fourth undetected mutant with both minimums at 94% for 54 mutants (ADR 028).
+- detekt checks the lines inside strings against the limit of 120 characters as well (ADR 030).
 
 ## [0.4.2] - 2026-12-10
 
