@@ -8,7 +8,7 @@ gradle = '9.9.3'
 # actionlint checks the syntax and the shell of the workflows, and zizmor their security (.github/workflows/build.yml).
 # mise install warns that the short name actionlint is deprecated, so the entry names the backend aqua.
 "aqua:rhysd/actionlint" = '1.7.12'
-zizmor = '1.31.1'
+zizmor = '1.33.1'
 # TLC, the model checker of TLA+, for the models subproject. mise checks the jar against the checksum.
 "http:tla2tools" = { version = "1.7.4", url = "https://github.com/tlaplus/tlaplus/releases/download/v{{ version }}/tla2tools.jar", checksum = "sha256:936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88" }
 # The command line of code-slop, which copies its skills into .claude/ (ADR 012). Gradle reads this version for the
