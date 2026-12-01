@@ -12,6 +12,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   by its amount in one transaction (FR-4 and FR-10).
 - `GET /api/users/{userId}/balance` and `GET /api/kitty/balance` return a balance and the kitty balance in euro cents
   to every known acting user (FR-15 and FR-16).
+- System tests check that every endpoint without `OpenEndpoint` answers 401 to a request without an acting user, and
+  that the body of a 500 holds only the fields of an error response, as the tests of the coffee app of SE@UHD do.
 
 ### Changed
 

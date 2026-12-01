@@ -91,4 +91,26 @@ class FailureSystemTests : AbstractSystemTest() {
 
         assertThat(kittyRequests.kittyBalanceCents()).isZero()
     }
+
+    @Test
+    fun `the body of a 500 Internal Server Error holds only the fields of the error response`() {
+        doThrow(IllegalStateException("The insert failed.")).whenever(coffeeConsumptionDataService).upsert(any())
+        val newUser =
+            mapOf(
+                "loginName" to "failing_user",
+                "emailAddress" to "failing.user@se.uni-heidelberg.de",
+                "firstName" to "Failing",
+                "lastName" to "User"
+            )
+
+        val response = userRequests.create(newUser)
+
+        assertThat(response.status).isEqualTo(500)
+        // ADR-007 toResponse reads the body strictly into ErrorJson, so another field, such as a trace, fails the test
+        val error = response.error
+        assertThat(error.errorCode).isEqualTo("InternalServerError")
+        assertThat(error.statusCode).isEqualTo(500)
+        assertThat(error.path).isEqualTo("/api/users")
+        assertThat(error.message).doesNotContain("The insert failed.", "Exception")
+    }
 }

@@ -14,9 +14,13 @@ import org.assertj.core.data.TemporalUnitOffset
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
+import org.springframework.test.web.servlet.client.returnResult
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
 import java.nio.charset.StandardCharsets
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -26,9 +30,14 @@ import java.util.UUID
 /**
  * The system tests for the [ErrorJson] body. For a domain exception, the error code is the class name of the exception.
  * For an error that Spring MVC or the firewall reports, the error code is the reason phrase of the status without
- * spaces, such as `NotFound`.
+ * spaces, such as `NotFound`. One test sends a request without an acting user to each endpoint whose controller
+ * function has no annotation `OpenEndpoint`, and expects 401 (ADR-011).
  */
 class ErrorResponseSystemTests : AbstractSystemTest() {
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    private lateinit var handlerMapping: RequestMappingHandlerMapping
+
     private fun get(path: String): Response<ErrorJson> =
         client
             .get()
@@ -67,6 +76,47 @@ class ErrorResponseSystemTests : AbstractSystemTest() {
             .exchange()
             .expectStatus()
             .isUnauthorized
+    }
+
+    // ADR-007 the test names OpenEndpoint and the package of the controllers as text, not as classes of the api module
+    private fun endpointsWithoutOpenEndpoint(): List<Pair<HttpMethod, String>> =
+        handlerMapping.handlerMethods
+            .filterValues { function ->
+                function.beanType.packageName.startsWith(CONTROLLER_PACKAGE) &&
+                    function.method.annotations.none { it.annotationClass.qualifiedName == OPEN_ENDPOINT }
+            }.keys
+            .flatMap { mapping ->
+                mapping.methodsCondition.methods.flatMap { method ->
+                    mapping.patternValues.map { pattern -> HttpMethod.valueOf(method.name) to pattern }
+                }
+            }
+
+    private fun statusWithoutActingUser(
+        method: HttpMethod,
+        path: String
+    ): Int =
+        client
+            .method(method)
+            .uri(path)
+            .accept(MediaType.APPLICATION_JSON)
+            .exchange()
+            .returnResult<ByteArray>()
+            .status
+            .value()
+
+    @Test
+    fun `every endpoint without OpenEndpoint returns 401 Unauthorized to a request without the acting user header`() {
+        val userId = userFixture("maxmustermann").persistedId.toString()
+
+        val statuses =
+            endpointsWithoutOpenEndpoint().associate { (method, pattern) ->
+                "$method $pattern" to statusWithoutActingUser(method, pattern.replace(PATH_VARIABLE, userId))
+            }
+
+        assertThat(statuses.keys)
+            .`as`("endpoints of both controllers")
+            .contains("POST /api/users", "PUT /api/users/{userId}/consumption")
+        assertThat(statuses.filterValues { it != 401 }).`as`("endpoints without a 401").isEmpty()
     }
 
     @Test
@@ -307,6 +357,12 @@ class ErrorResponseSystemTests : AbstractSystemTest() {
     }
 
     private companion object {
+        const val CONTROLLER_PACKAGE = "de.seuhd.campuscoffee.api.controller"
+        const val OPEN_ENDPOINT = "de.seuhd.campuscoffee.api.security.OpenEndpoint"
+
+        /** A variable of a path pattern, such as `{userId}`. */
+        val PATH_VARIABLE = Regex("\\{[^}]+}")
+
         const val WILDCARD_USER =
             """{"loginName":"wildcard_user","emailAddress":"w@example.com","firstName":"W","lastName":"U"}"""
 
