@@ -8,19 +8,19 @@
       </trusted-artifacts>
    </configuration>
    <components>
-      <component group="de.seuhd.codeslop" name="code-slop-cli" version="2026-11">
-         <artifact name="code-slop-cli-2026-11.jar">
-            <sha256 value="ae387def3141c5b530e74fffa292ec19275db94c13286e590ce7f63213a593ec" origin="the SHA-256 checksum of the release asset"/>
+      <component group="de.seuhd.codeslop" name="code-slop-cli" version="2026-12">
+         <artifact name="code-slop-cli-2026-12.jar">
+            <sha256 value="e9d3439b65feca4e9a66c2d04baeccb7e9d7200860935070a60473b53677e7b3" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
-      <component group="de.seuhd.codeslop" name="code-slop-detekt" version="2026-11">
-         <artifact name="code-slop-detekt-2026-11.jar">
+      <component group="de.seuhd.codeslop" name="code-slop-detekt" version="2026-12">
+         <artifact name="code-slop-detekt-2026-12.jar">
             <sha256 value="d21cc5f6963dbf1697a9bee6025116307b3b2fa8cd9e6f8c0c3e76f250737f94" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
-      <component group="de.seuhd.codeslop" name="code-slop-models" version="2026-11">
-         <artifact name="code-slop-models-2026-11.jar">
-            <sha256 value="547b25d5dc5b54a21abc8a40bd4937f3982cb75f927c6acd806256ddb2c616de" origin="the SHA-256 checksum of the release asset"/>
+      <component group="de.seuhd.codeslop" name="code-slop-models" version="2026-12">
+         <artifact name="code-slop-models-2026-12.jar">
+            <sha256 value="4182b7269bc9add2bee4c99300db04fb37c02f37fdedb66f5a78f81b8702958b" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
    </components>
