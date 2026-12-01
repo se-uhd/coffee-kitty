@@ -1,5 +1,6 @@
 # The configuration of code-slop (doc/adr/013-limits-for-text.md). The keys of [commit] and [markdown] keep the rules of
-# scripts/check-commit-message.sh and of the task markdownLimits as they were before code-slop.
+# scripts/check-commit-message.sh and of the task markdownLimits as they were before code-slop, except that the task
+# leaves out the Markdown files that Git ignores.
 [commit]
 body = "bullets"
 body-required = true
@@ -23,7 +24,6 @@ trim-trailing-whitespace = false
 [markdown]
 limits = "config/markdown/limits.yml"
 max-lines-advice = "Remove text that a check already enforces or that describes the code, or move text to a file that a path-scoped rule loads."
-files = "tree"
 changelog-blank-line-ends-bullet = true
 adr-bullets = ["* "]
 adr-status-message = "the status is one of Proposed/Rejected/Accepted/Deprecated/Superseded from doc/adr/template.md, and Superseded takes ' by [ADR-NNN](NNN-name.md)'. Another status takes ', amended by [ADR-NNN](NNN-name.md)' for each later ADR that changes a part of it (ADR 017). Each link names an ADR."

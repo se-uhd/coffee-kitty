@@ -77,8 +77,9 @@ plugins.
   one line per tag. A private declaration has no KDoc. Other comments are only `// ADR-NNN <text>`, which names an ADR
   of `doc/adr/` and the part of it that applies, or `// External: <url> <reason>`. detekt applies all its rules to
   every Kotlin file, and the compiler fails on a warning (ADR-023).
-- `config/markdown/limits.yml` lists every Markdown file with its limits, and `gradle markdownLimits` fails for an
-  unlisted file or a broken limit. `CHANGELOG.md` follows Keep a Changelog with bullets of at most 2 lines.
+- `config/markdown/limits.yml` lists every Markdown file that Git does not ignore, with its limits, and
+  `gradle markdownLimits` fails for an unlisted file or a broken limit. `CHANGELOG.md` follows Keep a Changelog with
+  bullets of at most 2 lines.
 
 ## Commands
 

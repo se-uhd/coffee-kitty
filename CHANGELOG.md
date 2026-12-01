@@ -121,6 +121,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   they read the constant of the production code, so a changed limit changed the test input with it.
 - `DomainModelConformanceTest` fails when an enum sig of the Alloy model has no enum in the domain model. Until now, it
   checked only the enums that it found, and it passed when it found none.
+- `gradle markdownLimits` leaves out the Markdown files that Git ignores. Until now, it failed on an ignored local file
+  such as `ai-slop-report.md`, the report of an /ai-slop review.
 
 ### Security
 

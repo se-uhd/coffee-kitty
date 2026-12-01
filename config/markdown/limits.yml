@@ -1,6 +1,6 @@
 # The limits of the Markdown files (doc/adr/013-limits-for-text.md). The task markdownLimits fails for a Markdown file
-# that no entry lists. The first entry that matches a file applies. Each entry names the source of its limits, which
-# the message of a violation repeats.
+# that no entry lists and leaves out the files that Git ignores. The first entry that matches a file applies. Each entry
+# names the source of its limits, which the message of a violation repeats.
 lineLength: 120
 files:
   - path: CLAUDE.md
