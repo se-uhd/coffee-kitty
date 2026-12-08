@@ -39,7 +39,7 @@ jobs:
 
       # The free linter of qodana.yaml needs no token of Qodana Cloud. qodana.yaml sets the fail threshold to 0.
       - name: Qodana Scan
-        uses: JetBrains/qodana-action@aa698739cd4b8204ad53291bea7e16cd75da3c9f # v2026.3.1
+        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
         with:
           pr-mode: false
 

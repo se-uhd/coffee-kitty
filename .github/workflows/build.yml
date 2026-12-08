@@ -30,7 +30,7 @@ jobs:
           fetch-depth: 0 # the check of the commit messages reads the commits since the base branch
 
       # Install the versions of Java, Gradle, TLC, and code-slop that mise.toml pins.
-      - uses: jdx/mise-action@90f833d396d0cc3674b631d2d225e306476c303a # v5.2.10
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
 
       # actionlint checks the syntax and the shell of the workflows, and zizmor their security, without the network. The
       # persona pedantic shows every finding, also those that the default persona hides, so each one is fixed or
