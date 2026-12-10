@@ -35,8 +35,9 @@ paths:
   import of `jakarta.persistence.Entity` hides the base class `Entity`.
 - Add a `ConstraintMapping.REGISTRY` entry for each unique constraint. Without the entry, a violated unique constraint
   becomes a 500 instead of a `DuplicationException` (409).
-- A data adapter extends `CrudDataServiceImpl`, except `BalanceDataServiceImpl` (`.claude/rules/later-features.md`). No
-  exception of Spring or Hibernate crosses a data port.
+- A data adapter extends `CrudDataServiceImpl`, except `BalanceDataServiceImpl` (`.claude/rules/later-features.md`). It
+  translates every violated constraint, so no `DataIntegrityViolationException` crosses a data port. Other errors of the
+  database, such as a lost connection or a deadlock, cross it as exceptions of Spring and become a 500.
 - The read functions of the data adapters do not run in a transaction (ADR-004), and `application.yaml` turns off Open
   Session in View. A data adapter for a JPA entity with a lazy association must read and map the entity inside a
   `@Transactional` function.

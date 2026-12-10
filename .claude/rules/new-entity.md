@@ -34,7 +34,8 @@ step is the API port. The payments have the API port, so their next step is the 
    `DomainValidator.requireValid` with a new domain object before the data port stores it.
 9. Create the DTOs in `api/.../dtos/` and the DTO mapper in `api/.../mapper/` (`.claude/rules/api.md`).
 10. Create the controller in `api/.../controller/` and keep it thin. An endpoint that creates an object returns 201
-    Created with a `Location` header. The endpoint needs an acting user unless every client may use it.
+    Created, with a `Location` header if an endpoint reads the object by its id. The endpoint needs an acting user
+    unless every client may use it.
 11. Add tests: a domain unit test modeled on `UserServiceTest`, an integration test class for the data adapter, such as
     `PaymentDataServiceIntegrationTest`, and a system test class that extends `AbstractSystemTest`. The integration
     tests include an update without timestamps, which fails when the entity mapper copies the timestamps. Add the

@@ -38,7 +38,11 @@ constraints follow that app without its event log. No endpoint and no domain ser
   It then adds the amount with one `UPDATE`, which locks the row until the transaction ends, and never writes a balance
   that it read, because a locking query can return a stale entity from the persistence context (ADR-029).
 - A negative amount lowers a balance. The data port refuses a negative kitty balance with a `DataConstraintException`
-  (500), so the domain service of an operation that lowers the kitty balance checks the amount first.
+  (500), so the domain service of an operation that lowers the kitty balance checks the amount first. The check needs
+  the kitty balance under the row lock, because two transactions can read the same balance with `getKittyBalanceCents`
+  and both pass the check. Such an operation needs a new function of `BalanceDataService` that inserts a missing row and
+  reads the kitty balance with `SELECT ... FOR UPDATE` as a number, because a locking query for an entity can return a
+  stale entity (ADR-029).
 - A transaction locks the balance of a user before the kitty balance, because two transactions that take the two locks
   in a different order can block each other.
 - An undo has to raise the balance by the amount by which the coffee lowered it, even when the price per cup changed in

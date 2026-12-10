@@ -46,7 +46,7 @@ class KittyRequests(
 
     /**
      * Returns the balance of the user with [userId] in euro cents, the field `balanceCents` of the response to
-     * `GET /api/users/{userId}/balance` (FR-4). The balance is 0 for a user without a deposit. The admin
+     * `GET /api/users/{userId}/balance` (FR-15). The balance is 0 for a user without a deposit. The admin
      * [ADMIN_LOGIN_NAME] reads it.
      *
      * @param userId the id of the user
@@ -55,7 +55,7 @@ class KittyRequests(
 
     /**
      * Returns the kitty balance in euro cents, the field `balanceCents` of the response to `GET /api/kitty/balance`
-     * (FR-10). The kitty balance is 0 before the first deposit. The admin [ADMIN_LOGIN_NAME] reads it.
+     * (FR-16). The kitty balance is 0 before the first deposit. The admin [ADMIN_LOGIN_NAME] reads it.
      */
     fun kittyBalanceCents(): Long = readBalance("/api/kitty/balance")
 
