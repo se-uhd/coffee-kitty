@@ -52,10 +52,10 @@ same way for every module (ADR 001 in `doc/adr/`). The other subprojects hold no
 - `models`: TLA+ and Alloy models of the domain, the tests that check them against the code, and the code that draws
   the models as diagrams in `doc/` (`models/README.md`). Gradle includes it only with `-Pmodels`.
 
-The root build checks the text of the repository with code-slop (`doc/adr/013-limits-for-text.md`). Its task
-`markdownLimits` checks the Markdown files against the limits in `config/markdown/limits.yml`, `scanTests` the tests,
-and `detektBuildLogic` applies detekt with the comment rules of code-slop to `build-logic` and the Gradle scripts
-(ADR 023). `gradle check` runs these tasks.
+The root build runs [code-slop](https://github.com/se-uhd/code-slop-skill), which checks comments, Markdown files, and
+commit messages (ADR 013) and finds tests that cannot fail. Its task `scanTests` scans the tests
+(`.claude/rules/tests.md`), `markdownLimits` checks `config/markdown/limits.yml`, and `detektBuildLogic` applies detekt
+with the comment rules of code-slop to `build-logic` and the Gradle scripts (ADR 023). `gradle check` runs these tasks.
 
 ## Prerequisites
 
@@ -189,7 +189,7 @@ git config core.hooksPath .githooks
 
 ## Documentation
 
-- `CLAUDE.md` and the rule files in `.claude/rules/`: the conventions for agents, such as Claude Code.
+- `CLAUDE.md` and the rule files in `.claude/rules/`: the conventions of the project, which agents also load.
 - `GLOSSARY.md`: one term for each concept of Coffee Kitty.
 - `requirements/`: the functional requirements, one file for each, such as `FR-3-undo-coffee.md`.
 - `doc/adr/`: the architecture decision records (ADRs).
