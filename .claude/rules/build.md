@@ -65,7 +65,8 @@ how to change a threshold. Mark a threshold in a build script with `// ADR-010 <
   reach a number. Do not raise the minimums when the coverage grows, and do not lower them to make a build pass.
 - Mutation tests (`pitest-conventions.gradle.kts`): `gradle :domain:pitest` fails when the unit tests of the domain
   module detect a smaller share of the mutants of `domain/.../implementation/` than the minimums, which rise with the
-  number of mutants (ADR-028). Compute them again when you add or remove domain code. PIT does not remove the null
-  checks that the Kotlin compiler generates (`avoidCallsTo`), because no test can detect such a mutant.
+  number of mutants (ADR-028). Compute them again when you add or remove domain code, except in the solution of an
+  assignment, which keeps the minimums of `main` (ADR-028). PIT does not remove the null checks that the Kotlin
+  compiler generates (`avoidCallsTo`), because no test can detect such a mutant.
 - Duplicates (`build.gradle.kts`): CPD fails at a duplicate of 70 tokens in the production code. `gradle cpd` runs it
   alone. Extract the shared code instead of raising the threshold.

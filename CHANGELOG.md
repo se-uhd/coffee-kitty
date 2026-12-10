@@ -6,6 +6,11 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 
 ## [Unreleased]
 
+### Fixed
+
+- `.claude/rules/build.md` names the exception of ADR 028: The solution of an assignment keeps the
+  minimums of PIT of `main`, although its domain code adds mutants.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added
