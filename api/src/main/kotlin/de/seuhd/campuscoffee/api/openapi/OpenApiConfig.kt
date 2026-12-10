@@ -18,10 +18,10 @@ import org.springframework.context.annotation.Configuration
         Info(
             title = "Coffee Kitty API",
             description =
-                "The REST API of a coffee counter. It lists, reads, and creates users. For a user, it reads the " +
-                    "coffee count, adds a coffee, undoes the most recent coffee within the grace period (5 minutes " +
-                    "by default), and reads the undo status. " +
-                    "An admin can correct a coffee count with a note and list the corrections of a user."
+                "The REST API of a coffee counter. It lists, reads, and creates users. For a user, it reads " +
+                    "the coffee count, the undo status, and the balance, adds a coffee, and undoes the most " +
+                    "recent coffee within the grace period (5 minutes by default). It also reads the kitty " +
+                    "balance. An admin can correct a coffee count, list the corrections, and record a deposit."
         )
 )
 class OpenApiConfig {

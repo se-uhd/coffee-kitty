@@ -7,12 +7,14 @@ import org.springframework.test.web.servlet.client.RestTestClient
 import java.util.UUID
 
 /**
- * The requests for deposits and balances, so that a step definition or a system test does not have to build an HTTP
- * request. Each function takes the id of a user, which `ConsumptionRequests.userId` looks up for a login name.
+ * The requests for deposits and balances (FR-4, FR-10, FR-15, and FR-16) of the step definitions and the system tests.
+ * Each function takes the id of a user, which `ConsumptionRequests.userId` looks up for a login name.
  *
- * Coffee Kitty has no endpoints for the deposits (FR-4) and the balances (FR-15 and FR-16) yet, and every request gets
- * a 404. The functions use the paths and the fields below. They read only the field `balanceCents` of a response, so
- * they do not depend on the other fields that an implementation returns.
+ * [postDeposit], [retrieveBalance], and [retrieveKittyBalance] return the [Response] with the status code, the headers,
+ * and the body or the error response. [recordDeposit], [balanceCents], and [kittyBalanceCents] return only the status
+ * code or the balance in euro cents, for a step definition or a test that checks nothing else.
+ *
+ * Every request body is a map with the JSON field names and never a DTO of the api module (see [ConsumptionRequests]).
  *
  * @param client the client of the server under test (see [SystemTestUtils.clientFor])
  */
@@ -33,16 +35,27 @@ class KittyRequests(
         userId: UUID,
         amountCents: Long,
         note: String? = null
-    ): Int =
+    ): Int = postDeposit(mapOf("userId" to userId, "amountCents" to amountCents, "note" to note), actingUser).status
+
+    /**
+     * Sends [body], which holds the user, the amount, and the note, to record a deposit (FR-4). By default, the admin
+     * [ADMIN_LOGIN_NAME] is the acting user.
+     *
+     * @param body       the request body, such as `mapOf("userId" to userId)` for a body without an amount
+     * @param actingUser the login name of the acting user, or null to send the request without an acting user
+     */
+    fun postDeposit(
+        body: Map<String, Any?>,
+        actingUser: String? = ADMIN_LOGIN_NAME
+    ): Response<PaymentJson> =
         client
             .post()
             .uri("/api/kitty/deposit")
-            .header(ACTING_USER_HEADER, actingUser)
             .contentType(MediaType.APPLICATION_JSON)
-            .body(mapOf("userId" to userId, "amountCents" to amountCents, "note" to note))
+            .headers { headers -> actingUser?.let { headers.set(ACTING_USER_HEADER, it) } }
+            .body(body)
             .exchange()
-            .toResponse<Map<String, Any?>>()
-            .status
+            .toResponse()
 
     /**
      * Returns the balance of the user with [userId] in euro cents, the field `balanceCents` of the response to
@@ -51,24 +64,51 @@ class KittyRequests(
      *
      * @param userId the id of the user
      */
-    fun balanceCents(userId: UUID): Long = readBalance("/api/users/$userId/balance")
+    fun balanceCents(userId: UUID): Long {
+        val response = retrieveBalance(userId)
+        response.requireStatus(200)
+        return response.body.balanceCents
+    }
+
+    /**
+     * Reads the balance of the user with [userId]. By default, the admin [ADMIN_LOGIN_NAME] is the acting user.
+     *
+     * @param userId     the id of the user
+     * @param actingUser the login name of the acting user, or null to send the request without an acting user
+     */
+    fun retrieveBalance(
+        userId: UUID,
+        actingUser: String? = ADMIN_LOGIN_NAME
+    ): Response<UserBalanceJson> =
+        client
+            .get()
+            .uri("/api/users/{userId}/balance", userId)
+            .accept(MediaType.APPLICATION_JSON)
+            .headers { headers -> actingUser?.let { headers.set(ACTING_USER_HEADER, it) } }
+            .exchange()
+            .toResponse()
 
     /**
      * Returns the kitty balance in euro cents, the field `balanceCents` of the response to `GET /api/kitty/balance`
      * (FR-16). The kitty balance is 0 before the first deposit. The admin [ADMIN_LOGIN_NAME] reads it.
      */
-    fun kittyBalanceCents(): Long = readBalance("/api/kitty/balance")
-
-    private fun readBalance(path: String): Long {
-        val response =
-            client
-                .get()
-                .uri(path)
-                .header(ACTING_USER_HEADER, ADMIN_LOGIN_NAME)
-                .accept(MediaType.APPLICATION_JSON)
-                .exchange()
-                .toResponse<Map<String, Any?>>()
+    fun kittyBalanceCents(): Long {
+        val response = retrieveKittyBalance()
         response.requireStatus(200)
-        return (response.body.getValue("balanceCents") as Number).toLong()
+        return response.body.balanceCents
     }
+
+    /**
+     * Reads the kitty balance. By default, the admin [ADMIN_LOGIN_NAME] is the acting user.
+     *
+     * @param actingUser the login name of the acting user, or null to send the request without an acting user
+     */
+    fun retrieveKittyBalance(actingUser: String? = ADMIN_LOGIN_NAME): Response<KittyBalanceJson> =
+        client
+            .get()
+            .uri("/api/kitty/balance")
+            .accept(MediaType.APPLICATION_JSON)
+            .headers { headers -> actingUser?.let { headers.set(ACTING_USER_HEADER, it) } }
+            .exchange()
+            .toResponse()
 }

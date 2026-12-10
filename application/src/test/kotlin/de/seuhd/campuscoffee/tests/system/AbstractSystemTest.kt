@@ -6,6 +6,7 @@ import de.seuhd.campuscoffee.domain.model.User
 import de.seuhd.campuscoffee.domain.ports.internal.UserInternalService
 import de.seuhd.campuscoffee.domain.tests.TestFixtures
 import de.seuhd.campuscoffee.tests.ConsumptionRequests
+import de.seuhd.campuscoffee.tests.KittyRequests
 import de.seuhd.campuscoffee.tests.SystemTestUtils
 import de.seuhd.campuscoffee.tests.SystemTestUtils.configurePostgresContainer
 import de.seuhd.campuscoffee.tests.SystemTestUtils.configureServerAddress
@@ -21,8 +22,9 @@ import org.springframework.test.web.servlet.client.RestTestClient
 /**
  * The base class of the system tests. The Spring Boot test context uses the shared PostgreSQL container and serves the
  * API on a random port. Before each test, [beforeEach] deletes the rows of every table with the [DatabaseCleaner],
- * creates the user fixtures with a coffee count of zero, and creates [userRequests] and [consumptionRequests] for the
- * port of this context. A test sends its requests and checks its results through the API, as a client does.
+ * creates the user fixtures with a coffee count of zero, and creates [userRequests], [consumptionRequests], and
+ * [kittyRequests] for the port of this context. A test sends its requests and checks its results through the API, as a
+ * client does.
  */
 @SpringBootTest(
     classes = [Application::class],
@@ -50,6 +52,9 @@ abstract class AbstractSystemTest {
     /** Sends the requests for coffee counts to the server of this context. */
     protected lateinit var consumptionRequests: ConsumptionRequests
 
+    /** Sends the requests for deposits and balances to the server of this context. */
+    protected lateinit var kittyRequests: KittyRequests
+
     @BeforeEach
     fun beforeEach() {
         databaseCleaner.clean()
@@ -57,6 +62,7 @@ abstract class AbstractSystemTest {
         client = SystemTestUtils.clientFor(port)
         userRequests = UserRequests(client)
         consumptionRequests = ConsumptionRequests(client)
+        kittyRequests = KittyRequests(client)
     }
 
     /** Returns the user fixture with [loginName]. */

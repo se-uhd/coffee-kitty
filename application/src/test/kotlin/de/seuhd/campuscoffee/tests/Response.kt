@@ -7,9 +7,9 @@ import org.springframework.test.web.servlet.client.returnResult
 import tools.jackson.module.kotlin.jacksonTypeRef
 
 /**
- * The response to a request that [UserRequests] or [ConsumptionRequests] sent, for a test that checks more than the
- * status code. A successful response (status 2xx) has a [body] of type [T], such as a [UserJson]. Any other response
- * has an [error], the error response of Coffee Kitty.
+ * The response to a request that [UserRequests], [ConsumptionRequests], or [KittyRequests] sent, for a test that checks
+ * more than the status code. A successful response (status 2xx) has a [body] of type [T], such as a [UserJson]. Any
+ * other response has an [error], the error response of Coffee Kitty.
  *
  * @param status  the status code, such as 201 or 404
  * @param headers the response headers, such as `Location` or `WWW-Authenticate`

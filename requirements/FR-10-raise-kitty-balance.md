@@ -9,8 +9,7 @@ Kitty refuses (FR-4) MUST NOT change the kitty balance.
 
 ## Rationale
 
-The team assistant puts the cash of each deposit into the kitty and needs to know how much money is in the kitty. Coffee
-Kitty does not change the kitty balance yet.
+The team assistant puts the cash of each deposit into the kitty and needs to know how much money is in the kitty.
 
 ## Success Criteria
 

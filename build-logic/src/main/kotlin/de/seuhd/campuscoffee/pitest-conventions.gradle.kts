@@ -16,11 +16,11 @@ configure<PitestPluginExtension> {
     outputFormats.set(listOf("HTML", "XML"))
     timestampedReports.set(false)
     failWhenNoMutations.set(false)
-    // ADR-010 the classes of the mutation tests, and ADR-028 their minimums for 42 mutants
+    // ADR-010 the classes of the mutation tests, and ADR-028 their minimums for 54 mutants
     targetClasses.set(listOf("de.seuhd.campuscoffee.domain.implementation.*"))
     avoidCallsTo.set(setOf("kotlin.jvm.internal"))
-    mutationThreshold.set(91)
-    testStrengthThreshold.set(91)
+    mutationThreshold.set(94)
+    testStrengthThreshold.set(94)
     // ADR-014 class data sharing off for the Mockito agent
     jvmArgs.set(listOf("-XX:+EnableDynamicAgentLoading", "-Xshare:off", "--sun-misc-unsafe-memory-access=allow"))
 }

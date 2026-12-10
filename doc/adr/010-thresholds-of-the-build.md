@@ -76,7 +76,9 @@ correction (ADR 025), the unit tests detected 36 of 37 mutants (97.3%), and the 
 the undo status (FR-9), the unit tests detect 41 of 42 mutants (97.6%), and the same mutant survives. PIT rounds a
 score to a whole percentage, so with 42 mutants, a minimum of 90% let the task pass with four undetected mutants (38 of
 42 give 90%) and fail at the fifth. On 2026-12-10, both minimums rose to 91% (ADR 028), and the task fails at the fourth
-undetected mutant again. The unit tests detect 41 of 42 mutants, which PIT reports as 98%.
+undetected mutant again. The unit tests detect 41 of 42 mutants, which PIT reports as 98%. With the deposits and the
+balances (FR-4, FR-10, FR-15, and FR-16), the unit tests detect 53 of 54 mutants (98%), and both minimums are 94% (ADR
+028): 50 detected mutants give 93% and fail, and 51 give 94% and pass.
 
 Two settings from the coffee app of SE@UHD are gone, because they showed no effect in 15 runs:
 
@@ -86,16 +88,18 @@ Two settings from the coffee app of SE@UHD are gone, because they showed no effe
 
 ### Coverage: 90% of the lines and 80% of the branches (`coverage/build.gradle.kts`)
 
-With the exclusions of the gate, the tests covered 695 of 715 lines (97.2%) and 142 of 166 branches (85.5%) in the
-first measurement. 8 of the 24 missed branches belong to the three functions of the undo status, which have no tests
-until 2026-12-08. With these tests, the tests cover 150 of 166 branches (90.4%). A second measurement on 2026-11-25,
-after the commits that declared the constraints on the domain models of the later features and required an acting user
-for every endpoint, gave 700 of 721 lines (97.1%) and 148 of 174 branches (85.1%). A third measurement on 2026-11-26,
-after the error responses of the OpenAPI definition, gave 754 of 774 lines (97.4%) and 180 of 212 branches (84.9%). A
-fourth measurement on 2026-11-27, after the fixes and the rules of ADRs 023 to 025, gave 785 of 808 lines (97.2%) and
-205 of 248 branches (82.7%). Most of the new branches that no test covers answer an error that a test cannot cause
-through the REST API, such as a client that disconnects. With the tests of the undo status (FR-9), the tests cover 798
-of 808 lines (98.8%) and 213 of 248 branches (85.9%).
+With the exclusions of the gate, the tests covered 695 of 715 lines (97.2%) and 142 of 166 branches (85.5%) in the first
+measurement. 8 of the 24 missed branches belong to the three functions of the undo status, which have no tests until
+2026-12-08. With these tests, the tests cover 150 of 166 branches (90.4%). A second measurement on 2026-11-25, after the
+commits that declared the constraints on the domain models of the later features and required an acting user for every
+endpoint, gave 700 of 721 lines (97.1%) and 148 of 174 branches (85.1%). A third measurement on 2026-11-26, after the
+error responses of the OpenAPI definition, gave 754 of 774 lines (97.4%) and 180 of 212 branches (84.9%). A fourth
+measurement on 2026-11-27, after the fixes and the rules of ADRs 023 to 025, gave 785 of 808 lines (97.2%) and 205 of
+248 branches (82.7%). Most of the new branches that no test covers answer an error that a test cannot cause through the
+REST API, such as a client that disconnects. With the tests of the undo status (FR-9), the tests cover 798 of 808 lines
+(98.8%) and 213 of 248 branches (85.9%). A measurement on 2026-12-10 gave 796 of 806 lines (98.8%) and 203 of 238
+branches (85.3%) without the deposits and the balances, and 875 of 885 lines (98.9%) and 219 of 256 branches (85.5%)
+with them.
 
 The minimums are on purpose about 7 and 5 points below the measured values. A minimum close to the measured value makes
 developers write tests only to reach the number. Such tests check implementation details and are more than the code
@@ -173,6 +177,13 @@ From 5 threads, every run lost raises of both balances. In 10 runs of the test, 
 instead of 1,000 and 1,000. With the `UPDATE`, the test took 18 to 25 ms in 10 runs, so only a thread that hangs reaches
 the limit of 10 seconds. The test of a raise after a read in the same transaction runs the other transaction in the same
 thread and needs no wait.
+
+The two concurrency tests of `DepositSystemTests` send 40 deposits of 100 cents at the same time through the API, as
+`ConsumptionSystemTests` sends 40 coffees. On 2026-12-10, each test ran 20 times. With the `UPDATE` of ADR 029, every
+run passed, and a whole test took at most 0.13 seconds, against a limit of 30 seconds for each request. Against the
+version of the data adapter without a lock, every run failed: The test of one user stored a balance of 400 to 1,000
+instead of 4,000, and the test of several users a kitty balance of 1,300 to 2,000. With 10 deposits, every run failed as
+well, with 200 instead of 1,000 and 400 or 500 instead of 1,000.
 
 ## Consequences
 

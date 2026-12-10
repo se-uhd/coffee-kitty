@@ -5,9 +5,13 @@ import de.seuhd.campuscoffee.domain.exceptions.NotFoundException
 import de.seuhd.campuscoffee.domain.exceptions.ValidationException
 import de.seuhd.campuscoffee.domain.model.Payment
 import de.seuhd.campuscoffee.domain.model.User
+import de.seuhd.campuscoffee.domain.model.UserBalance
 import java.util.UUID
 
-/** The API port for the deposits. No domain service implements it yet. */
+/**
+ * The API port for the deposits and the balances. The controllers call it to record a deposit and to read the balance
+ * of a user and the kitty balance. `PaymentServiceImpl` in the domain module implements it.
+ */
 interface PaymentService {
     /**
      * Records a deposit of [amountCents] for the user with [userId] and raises the balance of the user (FR-4) and the
@@ -29,4 +33,15 @@ interface PaymentService {
         note: String?,
         actingUser: User
     ): Payment
+
+    /**
+     * Returns the balance of the user with [userId] (FR-15).
+     *
+     * @param userId the id of the user
+     * @throws NotFoundException if no user has [userId]
+     */
+    fun getBalance(userId: UUID): UserBalance
+
+    /** Returns the kitty balance in euro cents (FR-16). */
+    fun getKittyBalanceCents(): Long
 }

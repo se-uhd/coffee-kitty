@@ -7,18 +7,17 @@
 
 Coffee Kitty counts the coffees that the users in a group drink from a shared coffee machine. The group pays for new
 coffee beans from a shared cash box, the kitty. A user can also buy coffee beans with their own money and record the
-amount as an expense. So far, the app is a minimal REST API that stores users and their coffee counts, which change by
-one coffee at a time and which an admin can correct. The database already has the tables for prices, payments, expenses,
-beans, ratings, and balances, but no endpoint uses them yet. A user interface and authentication are still missing.
+amount as an expense. So far, the app is a minimal REST API that stores users, their deposits, and their coffee counts,
+which change by one coffee at a time and which an admin can correct. The database already has the tables for prices,
+expenses, beans, and ratings, but no endpoint uses them yet. A user interface and authentication are still missing.
 
 Coffee Kitty is the running example of a software engineering course at Heidelberg University. Students first see the
 app in the lectures on agentic software engineering and extend it over the semester, for example with a price per cup
-and a balance for each user. Coffee Kitty has the same architecture as the coffee app of [SE@UHD](https://se-uhd.de/),
-the Software Engineering Group at Heidelberg University. Both apps have four backend modules, ports and adapters, and
-layer rules that ArchUnit enforces, but the API of Coffee Kitty covers only three entities: users, their consumptions,
-and the corrections of their coffee counts.
+and the expenses. Coffee Kitty has the same architecture as the coffee app of [SE@UHD](https://se-uhd.de/), the Software
+Engineering Group at Heidelberg University. Both apps have four backend modules, ports and adapters, and layer rules
+that ArchUnit enforces, but Coffee Kitty covers only users, coffee counts and their corrections, deposits, and balances.
 
-## Users and coffee counts
+## Users, coffee counts, and balances
 
 - A user has a login name, an email address, a first and a last name, and a role, `USER` or `ADMIN` (FR-14). Every
   user has one consumption, which holds the coffee count of the user. The coffee count starts at zero, and adding a
@@ -26,7 +25,8 @@ and the corrections of their coffee counts.
 - A user can undo their most recent coffee within the grace period of 5 minutes after adding it (FR-3). The undo status
   states whether the user can undo their most recent coffee now and, if so, until when (FR-9).
 - An admin can correct the coffee count of a user at any time, with an optional note that states the reason, and list
-  the corrections of a user (FR-8). Only an admin may create a user, correct a coffee count, or list the corrections.
+  the corrections of a user (FR-8). An admin also records the deposit of a user, which raises the balance of the user
+  and the kitty balance (FR-4 and FR-10), and every user can read the balances (FR-15 and FR-16).
 - A Spring Boot backend in Kotlin stores the data in PostgreSQL through Jakarta Persistence (JPA), and Flyway migrations
   define the database schema. The REST API accepts and returns only JSON.
 - The migrations V6 to V12 prepare later features, such as the price per cup and the expenses, which have requirements
@@ -107,12 +107,12 @@ at `http://localhost:8081/api/api-docs`. Swagger UI documents every endpoint and
 Outside the dev profile, the app serves neither.
 
 Coffee Kitty has no authentication yet: The header `X-Acting-User` contains the login name of the acting user, and any
-client can act as any user. The endpoints that create a user, correct a coffee count, or list the corrections need an
-admin as the acting user, such as `jane_doe`, and Swagger UI has the field `X-Acting-User` for them. The other endpoints
-need no acting user, but a request with an unknown login name in `X-Acting-User` gets 401 Unauthorized on every
-endpoint. `GLOSSARY.md` describes the body of an error response and the status of each domain exception. When no admin
-exists, the app stores a bootstrap admin on startup from the environment variables `BOOTSTRAP_ADMIN_LOGIN_NAME` and
-`BOOTSTRAP_ADMIN_EMAIL_ADDRESS`.
+client can act as any user. The endpoints that create a user, correct a coffee count, list the corrections, or record a
+deposit need an admin as the acting user, such as `jane_doe`, and the endpoints that read a balance need a known acting
+user. Swagger UI has the field `X-Acting-User` for these endpoints. The other endpoints need no acting user, but a
+request with an unknown login name in `X-Acting-User` gets 401 Unauthorized on every endpoint. `GLOSSARY.md` describes
+the body of an error response and the status of each domain exception. When no admin exists, the app stores a bootstrap
+admin on startup from the environment variables `BOOTSTRAP_ADMIN_LOGIN_NAME` and `BOOTSTRAP_ADMIN_EMAIL_ADDRESS`.
 
 ## IntelliJ IDEA
 

@@ -46,6 +46,26 @@ data class CorrectionJson(
     val createdAt: String
 )
 
+/** The response body of `POST /api/kitty/deposit`, the stored deposit. [note] is a text or null. */
+data class PaymentJson(
+    val id: UUID,
+    val userLoginName: String?,
+    val amountCents: Int,
+    val note: String?,
+    val createdAt: String
+)
+
+/** The response body of `GET /api/users/{userId}/balance`. */
+data class UserBalanceJson(
+    val loginName: String,
+    val balanceCents: Long
+)
+
+/** The response body of `GET /api/kitty/balance`. */
+data class KittyBalanceJson(
+    val balanceCents: Long
+)
+
 /** The body of every error response. */
 data class ErrorJson(
     val errorCode: String,

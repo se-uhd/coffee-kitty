@@ -6,6 +6,19 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 
 ## [Unreleased]
 
+### Added
+
+- `POST /api/kitty/deposit` lets an admin record a deposit, which raises the balance of the user and the kitty balance
+  by its amount in one transaction (FR-4 and FR-10).
+- `GET /api/users/{userId}/balance` and `GET /api/kitty/balance` return a balance and the kitty balance in euro cents
+  to every known acting user (FR-15 and FR-16).
+
+### Changed
+
+- `CucumberTests` runs the acceptance scenarios of FR-4 and FR-10 in `deposit.feature`, which no longer have the tag
+  `@unimplemented`.
+- PIT fails at the fourth undetected mutant with both minimums at 94% for 54 mutants (ADR 028).
+
 ## [0.4.2] - 2026-12-10
 
 ### Changed

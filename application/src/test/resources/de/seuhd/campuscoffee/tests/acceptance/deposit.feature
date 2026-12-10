@@ -1,6 +1,3 @@
-# CucumberTests skips every scenario with the tag @unimplemented. Delete the tag when you add the endpoints that
-# KittyRequests calls, to record a deposit (FR-4) and to read the balances (FR-15 and FR-16).
-@unimplemented
 Feature: Deposit
   An admin records the cash that a user pays into the kitty as a deposit. A deposit raises the balance of the user
   (FR-4) and the kitty balance (FR-10) by the same amount.

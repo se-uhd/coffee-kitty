@@ -8,9 +8,9 @@ architecture of the coffee app of SE@UHD, Campus Coffee, so the packages start w
 plugin ids and configuration keys contain `campuscoffee` or `campus-coffee`. `README.md` describes the features and the
 setup, and Swagger UI the REST API.
 
-The app is a Spring Boot app in Kotlin with PostgreSQL, Spring Data JPA, and Flyway. It implements FR-3, FR-8, FR-9,
-FR-13, and FR-14 of `requirements/`. The other requirements specify money and ratings, and the data module already
-holds their tables. Every user has the role `USER` or `ADMIN`. The app has no authentication, so the header
+The app is a Spring Boot app in Kotlin with PostgreSQL, Spring Data JPA, and Flyway. It implements FR-3, FR-4, FR-8 to
+FR-10, and FR-13 to FR-16 of `requirements/`. The other requirements specify money and ratings, and the data module
+already holds their tables. Every user has the role `USER` or `ADMIN`. The app has no authentication, so the header
 `X-Acting-User` names the acting user.
 
 `GLOSSARY.md` defines one term for each concept. Use these terms in code, messages, and documentation.

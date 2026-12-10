@@ -10,14 +10,16 @@ paths:
 # Tables of later features
 
 The migrations V6 to V12 create the tables of later features, which the coffee app of SE@UHD has. Their columns and
-constraints follow that app without its event log. No endpoint uses them yet.
+constraints follow that app without its event log. Deposits use the tables `payments`, `user_balance`, and
+`kitty_balance` (FR-4, FR-10, FR-15, and FR-16). No endpoint uses the other tables yet.
 
-- The price per cup, the payments, the beans, and the ratings have a domain model, a data port, an entity mapper, and a
-  data adapter, but no DTOs and no controller. The payments also have an API port, `PaymentService`, whose function
-  `recordDeposit` records a deposit (FR-4 and FR-10).
+- The price per cup, the beans, and the ratings have a domain model, a data port, an entity mapper, and a data adapter,
+  but no API port, no DTOs, and no controller.
+- A row of `payments` is a deposit with a user or a kitty adjustment without a user. No endpoint records a kitty
+  adjustment yet.
 - `ModelConstraintsTest` checks the constraints of `CoffeePrice`, `Payment`, `CoffeeBean`, and `CoffeeRating`. The
-  limits of the amount of a payment depend on the kind of payment, so the domain service of the operation has to check
-  them (ADR-027).
+  limits of the amount of a payment depend on the kind of payment, so the domain service of each kind checks them, as
+  `PaymentServiceImpl` does for a deposit (ADR-027).
 - The expenses have only a JPA entity and a repository with the queries that a data adapter needs.
 - `UserBalanceEntity` and `KittyBalanceEntity` do not extend `Entity`, because their tables have neither a random id
   nor timestamps, so neither `EntityMapper` nor `CrudDataServiceImpl` applies to them. `BalanceDataServiceImpl`

@@ -1,6 +1,7 @@
 package de.seuhd.campuscoffee.tests.system
 
 import de.seuhd.campuscoffee.domain.model.persistedId
+import de.seuhd.campuscoffee.domain.ports.data.BalanceDataService
 import de.seuhd.campuscoffee.domain.ports.data.CoffeeConsumptionDataService
 import de.seuhd.campuscoffee.domain.ports.data.CountCorrectionDataService
 import de.seuhd.campuscoffee.domain.ports.data.UserDataService
@@ -13,7 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
 
 /**
  * The system tests for a request during which a data adapter throws an exception. Because no client can make a data
- * adapter fail through the API, these tests inject the faults and are gray-box tests. Mockito spies wrap three data
+ * adapter fail through the API, these tests inject the faults and are gray-box tests. Mockito spies wrap four data
  * adapters, and a test makes one of their functions throw. A test thus depends on the data adapter that its request
  * calls, but it checks the outcome only through the API. ADR-002 assigns the check of the rollback to this class. The
  * spies give the class a Spring context of its own.
@@ -27,6 +28,9 @@ class FailureSystemTests : AbstractSystemTest() {
 
     @MockitoSpyBean
     private lateinit var countCorrectionDataService: CountCorrectionDataService
+
+    @MockitoSpyBean
+    private lateinit var balanceDataService: BalanceDataService
 
     @Test
     fun `creating a user does not store the user when storing the consumption fails`() {
@@ -66,5 +70,25 @@ class FailureSystemTests : AbstractSystemTest() {
         assertThat(response.status).isEqualTo(500)
         assertThat(response.error.errorCode).isEqualTo("InternalServerError")
         assertThat(response.error.message).doesNotContain("The lookup failed.")
+    }
+
+    @Test
+    fun `recording a deposit does not raise the balance of the user when raising the kitty balance fails`() {
+        doThrow(IllegalStateException("The update failed.")).whenever(balanceDataService).raiseKittyBalance(any())
+        val userId = userFixture("maxmustermann").persistedId
+
+        assertThat(kittyRequests.recordDeposit("jane_doe", userId, 1000)).isEqualTo(500)
+
+        assertThat(kittyRequests.balanceCents(userId)).isZero()
+    }
+
+    @Test
+    fun `recording a deposit does not raise the kitty balance when raising the balance of the user fails`() {
+        doThrow(IllegalStateException("The update failed.")).whenever(balanceDataService).raiseBalance(any(), any())
+        val userId = userFixture("maxmustermann").persistedId
+
+        assertThat(kittyRequests.recordDeposit("jane_doe", userId, 1000)).isEqualTo(500)
+
+        assertThat(kittyRequests.kittyBalanceCents()).isZero()
     }
 }

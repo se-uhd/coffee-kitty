@@ -36,7 +36,7 @@ paths:
   another bean and not in a unit test.
 - Check a rule for a parameter that is not a property of a domain model in the domain service, such as the delta of
   `applyDelta`. The limits of `Payment.amountCents` depend on the kind of payment, so the domain service of each kind
-  checks them as well (ADR-027).
+  checks them as well, such as `PaymentServiceImpl` for a deposit (ADR-027).
 - Check every rule before you call a data port. A `DataConstraintException` from a data port is not a domain exception
   and becomes a 500.
 - To add a domain exception, subclass the sealed class `DomainException` and add its status to
