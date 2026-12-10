@@ -90,7 +90,7 @@ val scanTests =
         description = "Fails when a test breaks a rule of code-slop that .claude/code-slop/baseline.tsv does not list."
         classpath.from(codeSlopCli)
         arguments.set(listOf("scan-tests"))
-        header.set("Tests break the rules of .claude/skills/review-tests/SKILL.md:")
+        header.set("Tests break rules of code-slop, which .claude/code-slop/catalog/rules/tests.toml explains:")
         ignoreViolations.set(false)
         checkedFiles.from(
             fileTree(repository) {

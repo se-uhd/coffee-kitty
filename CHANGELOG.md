@@ -11,6 +11,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - The texts on the payments, the price, the beans, and the ratings no longer state that a domain service is missing,
   so that a new domain service leaves only the KDoc of its API port to update.
 - `README.md` says what code-slop checks and that `CLAUDE.md` holds the conventions of the project, not only of agents.
+- `scanTests` names the catalog of the test rules, with the reason and the fix of each rule, instead of a skill for
+  agents.
 
 ## [0.4.1] - 2026-12-10
 
