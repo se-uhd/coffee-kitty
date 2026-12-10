@@ -4,7 +4,7 @@
 
 ### Status
 
-Accepted
+Accepted, amended by [ADR-028](028-minimums-of-pit-for-more-mutants.md)
 
 ### Date
 
@@ -57,7 +57,7 @@ copies of the first lines of three domain functions. At 70 tokens, CPD reports t
 (measured on 2026-11-23). The limit is 70, the lowest multiple of ten above the largest duplicate that cannot be
 extracted.
 
-### Mutation testing: 91% (`pitest-conventions.gradle.kts`)
+### Mutation testing: 90% (`pitest-conventions.gradle.kts`)
 
 Only the domain module applies PIT, because its unit tests run without Spring and PostgreSQL. PIT changes only the
 classes in `domain/.../implementation/`, which hold the business logic. The models are data classes without logic, and
@@ -69,14 +69,14 @@ On 2026-11-26, the unit tests detected 32 of the 33 mutants in `domain/.../imple
 mutant is a condition in the inlined code of `any` in `createInitialAdmin`, which does not change the behavior. The
 mutation score and the test strength have the same value, because the tests execute every mutant. With 33 mutants, each
 mutant is 3.0 points, so a minimum of 90% lets the task pass with up to three undetected mutants and fail at the fourth.
-The task fails when the mutation score or the test strength is below its minimum. The mutation score also counts the
-mutants in code that no unit test executes, so a domain function without a unit test lowers it. The test strength counts
-only the mutants that a test executes and cannot detect such a function. On 2026-11-27, after the check of a stale count
-of a correction (ADR 025), the unit tests detected 36 of 37 mutants (97.3%), and the same mutant survived. With the
-tests of the undo status (FR-9), the unit tests detect 41 of 42 mutants (97.6%), and the same mutant survives. PIT
-rounds a score to a whole percentage, so with 42 mutants, a minimum of 90% let the task pass with four undetected
-mutants (38 of 42 give 90%) and fail at the fifth. On 2026-12-10, both minimums rose to 91% (ADR 028), and the task
-fails at the fourth undetected mutant again. The unit tests detect 41 of 42 mutants, which PIT reports as 98%.
+The task fails when the mutation score or the test strength is below 90%. The mutation score also counts the mutants in
+code that no unit test executes, so a domain function without a unit test lowers it. The test strength counts only the
+mutants that a test executes and cannot detect such a function. On 2026-11-27, after the check of a stale count of a
+correction (ADR 025), the unit tests detected 36 of 37 mutants (97.3%), and the same mutant survived. With the tests of
+the undo status (FR-9), the unit tests detect 41 of 42 mutants (97.6%), and the same mutant survives. PIT rounds a
+score to a whole percentage, so with 42 mutants, a minimum of 90% let the task pass with four undetected mutants (38 of
+42 give 90%) and fail at the fifth. On 2026-12-10, both minimums rose to 91% (ADR 028), and the task fails at the fourth
+undetected mutant again. The unit tests detect 41 of 42 mutants, which PIT reports as 98%.
 
 Two settings from the coffee app of SE@UHD are gone, because they showed no effect in 15 runs:
 
@@ -184,6 +184,6 @@ thread and needs no wait.
 * The measurements are from one fast machine. Before someone lowers the heap, they measure the build on the CI runner.
 * PIT runs with its default timeout. If a slower machine reports a mutant as timed out, raise the constant and record
   the measurement.
-* Raise both minimums of PIT when the number of mutants grows, as ADR 028 computes them.
+* Raise both minimums of PIT when the number of mutants grows.
 * Until 2026-12-08, the second rule of the coverage gate left out the three functions of the undo status (FR-9), and PIT
   left out its two domain functions, because their tests were the reference solution of assignment 7.
