@@ -13,9 +13,8 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
 /**
- * The unit tests for the Bean Validation constraints on the domain models that no domain service stores yet: the
- * payment, the bean, the rating, and the price per cup. Each test checks a model with [DomainValidator], as a domain
- * service does before it stores the model.
+ * The unit tests for the Bean Validation constraints on the payment, the bean, the rating, and the price per cup. Each
+ * test checks a model with [DomainValidator], as a domain service does before it stores the model.
  */
 class ModelConstraintsTest {
     private val domainValidator = domainValidator()

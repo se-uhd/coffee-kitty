@@ -12,8 +12,8 @@ paths:
 Follow these steps in this order. `gradle build` passes after each step. The ports come first, because a port without
 an implementation does not break the build. The data adapter (step 7) comes before the domain service (step 8),
 because a `@Service` needs a bean for each port that it uses. For the tables of later features, steps 4 and 5 are done.
-For the price per cup, the payments, the beans, and the ratings, steps 1, 3, 6, and 7 are done as well, and the next
-step is the API port. The payments have the API port, so their next step is the domain service
+For the price per cup, the payments, the beans, and the ratings, steps 1, 3, 6, and 7 are done as well, and the
+payments also have the API port (step 2). Continue with the first step that is not done
 (`.claude/rules/later-features.md`).
 
 1. Create the domain model in `domain/.../model/`. It implements `DomainModel<UUID>` and has a nullable `id`,

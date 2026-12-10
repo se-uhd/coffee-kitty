@@ -10,14 +10,14 @@ paths:
 # Tables of later features
 
 The migrations V6 to V12 create the tables of later features, which the coffee app of SE@UHD has. Their columns and
-constraints follow that app without its event log. No endpoint and no domain service uses them yet.
+constraints follow that app without its event log. No endpoint uses them yet.
 
 - The price per cup, the payments, the beans, and the ratings have a domain model, a data port, an entity mapper, and a
-  data adapter. A domain service, DTOs, and a controller are missing, and only the payments have an API port,
-  `PaymentService`, whose function `recordDeposit` records a deposit (FR-4 and FR-10).
-- `ModelConstraintsTest` checks the constraints of `CoffeePrice`, `Payment`, `CoffeeBean`, and `CoffeeRating`, because
-  no domain service checks them yet. The limits of the amount of a payment depend on the kind of payment, so the domain
-  service of the operation has to check them (ADR-027).
+  data adapter, but no DTOs and no controller. The payments also have an API port, `PaymentService`, whose function
+  `recordDeposit` records a deposit (FR-4 and FR-10).
+- `ModelConstraintsTest` checks the constraints of `CoffeePrice`, `Payment`, `CoffeeBean`, and `CoffeeRating`. The
+  limits of the amount of a payment depend on the kind of payment, so the domain service of the operation has to check
+  them (ADR-027).
 - The expenses have only a JPA entity and a repository with the queries that a data adapter needs.
 - `UserBalanceEntity` and `KittyBalanceEntity` do not extend `Entity`, because their tables have neither a random id
   nor timestamps, so neither `EntityMapper` nor `CrudDataServiceImpl` applies to them. `BalanceDataServiceImpl`
@@ -33,7 +33,7 @@ constraints follow that app without its event log. No endpoint and no domain ser
 - Coffee Kitty does not store the price of each past coffee, so it cannot compute a balance from the stored data
   afterwards. Every operation that moves money has to change the balances in the same transaction, such as adding or
   undoing a coffee, a correction, a deposit, and an expense.
-- A domain service changes a balance through `BalanceDataService`. No domain service changes a balance yet.
+- A domain service changes a balance through `BalanceDataService`.
 - No migration inserts a balance row, so `BalanceDataServiceImpl` inserts a missing row with `ON CONFLICT DO NOTHING`.
   It then adds the amount with one `UPDATE`, which locks the row until the transaction ends, and never writes a balance
   that it read, because a locking query can return a stale entity from the persistence context (ADR-029).
