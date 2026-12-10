@@ -6,6 +6,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-10
+
 ### Fixed
 
 - `.claude/rules/build.md` names the exception of ADR 028: The solution of an assignment keeps the
@@ -404,7 +406,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - A REST API that lists and creates users, adds a coffee to a user's coffee count, and stores the users and their coffee
   counts in PostgreSQL. A multi-module Gradle build runs ktlint, detekt, and the tests.
 
-[Unreleased]: https://github.com/se-uhd/coffee-kitty/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/se-uhd/coffee-kitty/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/se-uhd/coffee-kitty/releases/tag/v0.4.1
 [0.4.0]: https://github.com/se-uhd/coffee-kitty/releases/tag/v0.4.0
 [0.3.1]: https://github.com/se-uhd/coffee-kitty/releases/tag/v0.3.1
 [0.3.0]: https://github.com/se-uhd/coffee-kitty/releases/tag/v0.3.0
