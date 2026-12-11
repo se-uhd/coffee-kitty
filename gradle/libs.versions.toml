@@ -31,7 +31,7 @@ ktlint-tool = "1.8.0"
 # without the warnings and without the error.
 ktlint-kotlin = "2.4.10"
 # The static analysis that `check` runs.
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 # The Kotlin compiler that detekt runs on. A detekt 2.0 alpha runs only on the Kotlin version that it was built with.
 # The convention plugins resolve the Kotlin artifacts of the detekt configurations to this version, independent of the
 # `kotlin` entry.
