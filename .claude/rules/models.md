@@ -40,11 +40,14 @@ ADR-012 records why the build checks the models against the code.
 - Each check of the code is a named operator with the function in a comment, such as `CanUndo` for
   `CoffeeConsumptionServiceImpl.undo`. `Consumption` stores each coffee time as "recent" or "old" and ends the grace
   periods in the order of the coffees.
-- `ConsumptionConformanceTest` in `models/src/test/kotlin/` runs TLC with a larger bound than the chart
-  (`ConsumptionReplay.cfg`). For each step, it builds the state before the step in the service with several sets of
-  coffee times, including the last instant of a grace period, and calls the function of the action. It expects the
-  exception of a refusing action and compares the stored count and coffee times with the state after the step. Random
-  walks start at the initial state, let the service build its own state, and move the clock between the steps.
+- `ConsumptionConformanceTest` in `models/src/test/kotlin/` runs TLC with `ConsumptionReplay.cfg`. This file and
+  `Consumption.cfg`, the configuration of the charts, have the same bounds, `MaxCount = 5` and `MaxCorrected = 4`. The
+  bound 5 also matches the scope `for 5` in `DomainModel.als`. This is an exception to the `write-statecharts` skill,
+  which asks for a larger bound in the test. When you change a bound, change both files. For each step, it builds the
+  state before the step in the service with several sets of coffee times, including the last instant of a grace period,
+  and calls the function of the action. It expects the exception of a refusing action and compares the stored count and
+  coffee times with the state after the step. Random walks start at the initial state, let the service build its own
+  state, and move the clock between the steps.
 - `ConsumptionMapping` contains the function of the port for each action and the functions that change nothing. Two
   tests fail when an action of the model or a function of the port is missing from it. For the actions `ReportUndoable`
   and `ReportNotUndoable` (FR-9), which change nothing, the test calls `undoableUntil` and expects the end of the grace

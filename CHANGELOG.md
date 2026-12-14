@@ -42,6 +42,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - A test function that JUnit skips, such as a private one, fails the build.
 - `README.md` links the diagrams of the TLA+ and Alloy models, names the commands that draw them, and states that TLC
   runs only with `-Pmodels`.
+- The chart and the replay test of the TLA+ model of the coffee count use the same bounds, `MaxCount = 5` and
+  `MaxCorrected = 4`, as the scope `for 5` of the Alloy model.
 
 ### Security
 

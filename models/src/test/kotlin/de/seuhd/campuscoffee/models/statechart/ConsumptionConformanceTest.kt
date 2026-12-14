@@ -50,7 +50,7 @@ import kotlin.io.path.readText
 import kotlin.random.Random
 
 /**
- * Replays the model `src/main/tla/Consumption.tla` on [CoffeeConsumptionServiceImpl], with the larger bound of
+ * Replays the model `src/main/tla/Consumption.tla` on [CoffeeConsumptionServiceImpl], with the bounds of
  * `ConsumptionReplay.cfg`, as "Link the model to the code" in `.claude/skills/write-statecharts/SKILL.md` describes.
  * The test maps each stored coffee time to "recent" when its grace period is open and to "old" otherwise. The service
  * matches the model in a step when it refuses the call of a refusing action with the exception of that action,
@@ -116,7 +116,7 @@ class ConsumptionConformanceTest {
         }
 
     @Test
-    fun `the model breaks no rule with the larger bounds of this test`() {
+    fun `the model breaks no rule with the bounds of this test`() {
         assertThat(result.broken.map { it.name }).isEmpty()
     }
 
