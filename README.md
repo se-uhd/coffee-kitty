@@ -40,8 +40,7 @@ architecture. ArchUnit tests check the boundaries between the four modules:
 - `domain`: the domain models, the ports, and the business logic. The module depends on Spring and on the API of Jakarta
   Bean Validation, but not on Spring MVC, JPA, or the other modules.
 - `api`: the REST controllers, the data transfer objects (DTOs), the MapStruct DTO mappers, and the exception handler.
-- `data`: the JPA entities and repositories, the MapStruct entity mappers, the implementations of the data ports, and
-  the Flyway migrations.
+- `data`: the JPA entities and repositories, the MapStruct entity mappers, the data adapters, and the Flyway migrations.
 - `application`: the configuration profiles and the Spring Boot application that wires the modules together. Its test
   sources hold the dev application, which creates the user fixtures.
 
@@ -62,7 +61,7 @@ files (ADR 031). `gradle check` runs all these checks.
 
 - Java 25, Gradle 9.9, the linters of the Markdown files, and TLC, the model checker of TLA+, which
   [mise](https://mise.jdx.dev/) installs from `mise.toml`. `gradle build` runs the linters with the command `mise`. The
-  repository has no `gradlew`. Only `gradle -Pmodels build` runs TLC on the models in `models/`.
+  repository has no `gradlew`. A build runs TLC only with `-Pmodels`.
 - Python 3, for the check of the commit messages.
 - Docker, for the local PostgreSQL database and for the tests that use Testcontainers.
 
@@ -82,8 +81,7 @@ mise trust
 mise install
 ```
 
-Start PostgreSQL 18 in a Docker container named `campus-coffee-db` on host port 5433, or on the port that the
-environment variable `DB_PORT` sets:
+Start PostgreSQL 18 in a Docker container on host port 5433, or on the port in the environment variable `DB_PORT`:
 
 ```shell
 docker run -d --name campus-coffee-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -p ${DB_PORT:-5433}:5432 postgres:18-alpine
@@ -196,6 +194,8 @@ git config core.hooksPath .githooks
 - `GLOSSARY.md`: one term for each concept of Coffee Kitty.
 - `requirements/`: the functional requirements, one file for each, such as `FR-3-undo-coffee.md`.
 - `doc/adr/`: the architecture decision records (ADRs).
+- `doc/statecharts/` and `doc/class-diagrams/`: the diagrams of the TLA+ and Alloy models (`models/README.md`). Draw
+  them with `gradle -Pmodels :models:statecharts` and `gradle -Pmodels :models:classDiagrams` after a model changes.
 - Swagger UI and the OpenAPI definition: the endpoints of the REST API (see REST API).
 
 ## License

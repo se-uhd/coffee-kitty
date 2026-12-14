@@ -40,6 +40,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - Gradle reports the use of a deprecated feature again, because the new release of detekt causes no such warning.
 - A system test checks the length of the texts in the OpenAPI definition that the app serves.
 - A test function that JUnit skips, such as a private one, fails the build.
+- `README.md` names the commands that draw the diagrams of the TLA+ and Alloy models, and states that TLC runs only
+  with `-Pmodels`.
 
 ### Security
 
