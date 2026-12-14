@@ -169,6 +169,11 @@ class ConsumptionConformanceTest {
         assertThat(actions).isEqualTo(ConsumptionMapping.FUNCTIONS.keys + CLOCK_ACTION)
     }
 
+    @Test
+    fun `each class of notes in the model has a concrete note in this test`() {
+        assertThat(classes("ValidNotes") + classes("InvalidNotes")).containsExactlyInAnyOrderElementsOf(NOTES.keys)
+    }
+
     private fun describe(state: ModelState) =
         "count ${state["count"].int}, times ${state["times"].items.joinToString(", ", "[", "]") { it.string }}"
 
@@ -211,11 +216,11 @@ class ConsumptionConformanceTest {
         val target = concreteCount(to["count"].int, counts)
         val refused =
             INVALID_NOTES.map { Input(current, it) } +
-                listOf(-1, CountCorrection.MAX_CORRECTED_COUNT + 1).map { Input(it, VALID_NOTES.last()) }
+                listOf(-1, CountCorrection.MAX_CORRECTED_COUNT + 1).map { Input(it, TYPICAL_NOTE) }
         return when (action) {
             "Correct" -> {
                 VALID_NOTES.map { Input(target, it) } +
-                    Input(target, VALID_NOTES.last(), expectedCount = current)
+                    Input(target, TYPICAL_NOTE, expectedCount = current)
             }
 
             "RefuseCorrection" -> {
@@ -226,7 +231,7 @@ class ConsumptionConformanceTest {
                 listOf(
                     Input(
                         0,
-                        VALID_NOTES.last(),
+                        TYPICAL_NOTE,
                         expectedCount =
                             if (current ==
                                 0
@@ -240,7 +245,7 @@ class ConsumptionConformanceTest {
             }
 
             "RefuseCorrectionByUser" -> {
-                listOf(Input(current, VALID_NOTES.first(), byAdmin = false))
+                listOf(Input(current, null, byAdmin = false))
             }
 
             "RefuseDelta" -> {
@@ -460,14 +465,37 @@ class ConsumptionConformanceTest {
         /** The largest count of the model in [CONFIG]. */
         val MAX_COUNT: Int = Regex("""MaxCount\s*=\s*(\d+)""").find(CONFIG.readText())!!.groupValues[1].toInt()
 
-        /** Notes that a correction accepts: none, a blank one, a short one, and one of the largest length. */
-        val VALID_NOTES = listOf(null, " \u00A0", "x".repeat(CountCorrection.MAX_NOTE_LENGTH), "Double tap on 16.11.")
+        const val TYPICAL_NOTE = "Double tap on 16.11."
 
-        /** Notes that CountCorrection refuses: one that is too long and one with a NUL character. */
-        val INVALID_NOTES = listOf("x".repeat(CountCorrection.MAX_NOTE_LENGTH + 1), "Double\u0000tap")
+        /** The concrete note of each class of notes in the model, at the limits of the rules of [CountCorrection]. */
+        val NOTES =
+            mapOf(
+                "none" to null,
+                "blank" to " \u00A0",
+                "short" to TYPICAL_NOTE,
+                "longest" to "x".repeat(CountCorrection.MAX_NOTE_LENGTH),
+                "too long" to "x".repeat(CountCorrection.MAX_NOTE_LENGTH + 1),
+                "NUL character" to "Double\u0000tap"
+            )
 
-        /** Deltas that the service refuses, from the classes of the model. */
-        val REFUSED_DELTAS = listOf(-1, 0, 2)
+        val VALID_NOTES by lazy { notes("ValidNotes") }
+
+        val INVALID_NOTES by lazy { notes("InvalidNotes") }
+
+        val REFUSED_DELTAS by lazy { classes("RefusedDeltas").map { it.toInt() } }
+
+        /**
+         * Returns the elements of a set that the model defines, such as the classes of notes.
+         *
+         * @param name the name of the definition, such as `ValidNotes`
+         */
+        fun classes(name: String): List<String> {
+            val set = Regex("""(?m)^$name == \{(.*)}$""").find(MODEL.readText()) ?: fail("The model defines no $name.")
+            return set.groupValues[1].split(",").map { it.trim().removeSurrounding("\"") }
+        }
+
+        fun notes(name: String): List<String?> =
+            classes(name).map { NOTES[it] ?: if (it in NOTES) null else fail("No concrete note for the class $it.") }
 
         val result: CheckResult by lazy {
             val work = Path.of("build/statecharts-test/Consumption").also { it.toFile().deleteRecursively() }

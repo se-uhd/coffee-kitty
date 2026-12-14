@@ -15,10 +15,7 @@ object ConsumptionView : ChartView {
     override val title = "Coffee count of a user (FR-3, FR-13)"
 
     override val rules =
-        mapOf(
-            "CountNeverNegative" to "The coffee count is never negative.",
-            "NoMoreTimesThanCoffees" to "The app never stores more coffee times than the coffee count."
-        )
+        mapOf("NoMoreTimesThanCoffees" to "The app never stores more coffee times than the coffee count.")
 
     override fun state(state: ModelState): List<String> =
         when {

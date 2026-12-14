@@ -47,7 +47,9 @@ AddCoffee ==
 RefuseCoffee == count = MaxCount /\ UNCHANGED vars
 
 \* CoffeeConsumptionServiceImpl.applyDelta accepts only a delta of 1 (FR-13).
-RefuseDelta == \E delta \in {-1, 0, 2} : UNCHANGED vars
+RefusedDeltas == {-1, 0, 2}
+
+RefuseDelta == \E delta \in RefusedDeltas : UNCHANGED vars
 
 Undo ==
     /\ CanUndo(count, times)
@@ -88,8 +90,6 @@ Next ==
     \/ Correct \/ RefuseCorrection \/ RefuseStaleCorrection \/ RefuseCorrectionByUser \/ GracePeriodEnds
 
 Spec == Init /\ [][Next]_vars
-
-CountNeverNegative == count >= 0
 
 NoMoreTimesThanCoffees == Len(times) <= count
 ==============================================================================

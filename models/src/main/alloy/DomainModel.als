@@ -100,9 +100,25 @@ pred validPaymentNote[t: Text] { notBlankNoNul[t] }
 
 fact OneConsumptionPerUser { all u: User | one c: CoffeeConsumption | c.user = u }
 
-assert AsManyConsumptionsAsUsers { #CoffeeConsumption = #User }
+/* The CHECK constraint ck_coffee_beans_active of V8__create_coffee_beans_table.sql. */
+fact MergedBeanIsInactive { all b: CoffeeBean | b.active = False iff some b.mergedInto }
 
-check AsManyConsumptionsAsUsers for 5
+/*
+ * An admin may merge the bean b only into another live bean t. No requirement covers the merge yet, and
+ * .claude/rules/later-features.md asks the merge to check this condition.
+ */
+pred canMerge[b, t: CoffeeBean] { b != t and t.active = True }
+
+/*
+ * If the merges of the beans form no cycle, a merge that canMerge allows creates none, so that the merges of each bean
+ * end at a live bean.
+ */
+assert NoMergeCycle {
+    (no x: CoffeeBean | x in x.^mergedInto) implies
+        all b, t: CoffeeBean | canMerge[b, t] implies no x: CoffeeBean | x in x.^(mergedInto ++ b -> t)
+}
+
+check NoMergeCycle for 5
 
 /*
  * No text property accepts the NUL character (TextPatterns.NO_NUL_CHARACTER or a stricter pattern). The assertion

@@ -53,7 +53,7 @@ Such a diagram would belong in the build directory next to the report, not in `d
 of each run command could also show an example of valid objects.
 
 Because `NoTextPropertyAcceptsNUL` concerns values, its counterexample would not contain objects worth drawing.
-`AsManyConsumptionsAsUsers` concerns objects, but it holds because of the fact `OneConsumptionPerUser`. Object diagrams
-become useful when an assertion about the relations between objects breaks, such as a rule about the beans that a bean
-is merged into. Until then, the Alloy Analyzer in the Alloy jar of the build shows the instances of a model in its
-visualizer.
+`NoMergeCycle` concerns the relations between beans. If `canMerge` allowed a merge into a merged bean, the
+counterexample of `NoMergeCycle` would show two beans that are merged into each other, which an object diagram shows
+better than a list of relations. Until then, the Alloy Analyzer in the Alloy jar of the build shows the instances of a
+model in its visualizer.

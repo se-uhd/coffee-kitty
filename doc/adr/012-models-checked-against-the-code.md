@@ -55,7 +55,7 @@ only with `-Pmodels`, and CI includes it only in se-uhd/coffee-kitty. `gradle -P
 * The build needs no Graphviz, because PlantUML lays out the diagrams with Smetana. PlantUML measures text with the
   fonts of the platform, so the check compares the PlantUML source that each SVG embeds, not the bytes of the SVG.
 * The models have bounds, such as `MaxCount`, which stands for the largest count `Int.MAX_VALUE`, and the scope of an
-  Alloy command, such as 5 objects of each sig in `check AsManyConsumptionsAsUsers for 5`. A fault that needs larger
+  Alloy command, such as 5 objects of each sig in `check NoMergeCycle for 5`. A fault that needs larger
   values can stay hidden. The replay test therefore builds each state of the model a second time with the counts moved
   up, so that `MaxCount` becomes `Int.MAX_VALUE`.
 * A change to `CoffeeConsumptionServiceImpl` or to a class in `domain/.../model/` needs a change to its model before it

@@ -20,6 +20,9 @@ constraints follow that app without its event log. Deposits use the tables `paym
 - `ModelConstraintsTest` checks the constraints of `CoffeePrice`, `Payment`, `CoffeeBean`, and `CoffeeRating`. The
   limits of the amount of a payment depend on the kind of payment, so the domain service of each kind checks them, as
   `PaymentServiceImpl` does for a deposit (ADR-027).
+- A merge of a bean must refuse a target that is the bean itself or that is not live, as the coffee app of SE@UHD does.
+  The constraints of V8 allow a cycle of merges. `canMerge` in `models/src/main/alloy/DomainModel.als` states the
+  condition of the merge, and the assertion `NoMergeCycle` checks that such a merge creates no cycle.
 - The expenses have only a JPA entity and a repository with the queries that a data adapter needs.
 - `UserBalanceEntity` and `KittyBalanceEntity` do not extend `Entity`, because their tables have neither a random id
   nor timestamps, so neither `EntityMapper` nor `CrudDataServiceImpl` applies to them. `BalanceDataServiceImpl`

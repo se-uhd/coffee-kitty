@@ -15,6 +15,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - System tests check that every endpoint without `OpenEndpoint` answers 401 to a request without an acting user.
 - System tests check that the body of a 500 holds only the fields of an error response, as the tests of the coffee app
   of SE@UHD do.
+- The Alloy model checks with `NoMergeCycle` that merging a bean only into another live bean creates no cycle of
+  merges, which the constraints of the database allow.
 
 ### Changed
 
@@ -44,6 +46,12 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   runs only with `-Pmodels`.
 - The chart and the replay test of the TLA+ model of the coffee count use the same bounds, `MaxCount = 5` and
   `MaxCorrected = 4`, as the scope `for 5` of the Alloy model.
+- The replay test reads the classes of notes and the refused deltas from the TLA+ model of the coffee count.
+
+### Removed
+
+- The rule `CountNeverNegative` of the TLA+ model, which `NoMoreTimesThanCoffees` implies, and the assertion
+  `AsManyConsumptionsAsUsers` of the Alloy model, which follows from the fact `OneConsumptionPerUser`.
 
 ### Security
 

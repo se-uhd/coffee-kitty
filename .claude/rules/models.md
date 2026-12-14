@@ -29,6 +29,9 @@ ADR-012 records why the build checks the models against the code.
   data port that a service calls, because the verdict of the model depends on it. Other tests never check such details.
 - `.claude/rules/domain.md` lists the changes to `DomainModel.als` and `DomainModelConformanceTest` that a new or
   changed property of a domain model needs.
+- A rule of a model, that is, an invariant of a TLA+ model or an assertion of an Alloy model, must break for a
+  plausible mistake in the model or the code. Do not add a rule that follows from the conditions of the steps or from
+  the facts, such as a count that never becomes negative when each step that lowers the count requires a positive count.
 
 ## Facts of the statechart
 
@@ -52,8 +55,10 @@ ADR-012 records why the build checks the models against the code.
   tests fail when an action of the model or a function of the port is missing from it. For the actions `ReportUndoable`
   and `ReportNotUndoable` (FR-9), which change nothing, the test calls `undoableUntil` and expects the end of the grace
   period of the newest coffee time or null.
-- A note of `MAX_NOTE_LENGTH` characters stands for the input class "longest" and one of `MAX_NOTE_LENGTH + 1`
-  characters for the class "too long". `MaxCount` stands for `Int.MAX_VALUE`, the count at which the service refuses a
+- The test reads the classes of notes (`ValidNotes`, `InvalidNotes`) and the refused deltas (`RefusedDeltas`) from the
+  model. `NOTES` in the test holds a concrete note for each class, such as a note of `MAX_NOTE_LENGTH` characters for
+  the class "longest" and one of `MAX_NOTE_LENGTH + 1` characters for "too long", and a test fails when a class of the
+  model has no concrete note. `MaxCount` stands for `Int.MAX_VALUE`, the count at which the service refuses a
   coffee. The test therefore builds each state a second time with each count raised by `Int.MAX_VALUE - MaxCount`.
 - `ConsumptionConcurrency.tla` has no chart. It extends `Consumption.tla` and computes the result of each request with
   its operators, which the replay test of `Consumption.tla` checks against the service. Its rule `Serializable`

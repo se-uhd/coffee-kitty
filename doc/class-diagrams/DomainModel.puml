@@ -48,7 +48,8 @@ Payment "*" --> "user 0..1" User
 legend right
 |= Rule |= Kind |= Result |
 | OneConsumptionPerUser | fact | assumed |
-| AsManyConsumptionsAsUsers | assert | holds |
+| MergedBeanIsInactive | fact | assumed |
+| NoMergeCycle | assert | holds |
 | NoTextPropertyAcceptsNUL | assert | holds |
 endlegend
 caption The classes come from the Alloy model DomainModel.als, and the Alloy Analyzer derived the multiplicities\nat the source ends of the arrows (default scope).
