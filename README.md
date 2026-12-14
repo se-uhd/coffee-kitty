@@ -19,9 +19,8 @@ that ArchUnit enforces, but Coffee Kitty covers only users, coffee counts and th
 
 ## Users, coffee counts, and balances
 
-- A user has a login name, an email address, a first and a last name, and a role, `USER` or `ADMIN` (FR-14). Every
-  user has one consumption, which holds the coffee count of the user. The coffee count starts at zero, and adding a
-  coffee raises it by one (FR-13).
+- A user has a login name, an email address, a first and a last name, and a role, `USER` or `ADMIN` (FR-14). Every user
+  has one consumption with a coffee count that starts at zero, and adding a coffee raises it by one (FR-13).
 - A user can undo their most recent coffee within the grace period of 5 minutes after adding it (FR-3). The undo status
   states whether the user can undo their most recent coffee now and, if so, until when (FR-9).
 - An admin can correct the coffee count of a user at any time, with an optional note that states the reason, and list
@@ -194,8 +193,10 @@ git config core.hooksPath .githooks
 - `GLOSSARY.md`: one term for each concept of Coffee Kitty.
 - `requirements/`: the functional requirements, one file for each, such as `FR-3-undo-coffee.md`.
 - `doc/adr/`: the architecture decision records (ADRs).
-- `doc/statecharts/` and `doc/class-diagrams/`: the diagrams of the TLA+ and Alloy models (`models/README.md`). Draw
-  them with `gradle -Pmodels :models:statecharts` and `gradle -Pmodels :models:classDiagrams` after a model changes.
+- [Statechart of the coffee count](doc/statecharts/Consumption.svg), [statechart of the
+  corrections](doc/statecharts/Correction.svg), and [class diagram of the domain
+  model](doc/class-diagrams/DomainModel.svg): drawn from the TLA+ and Alloy models (`models/README.md`) with
+  `gradle -Pmodels :models:statecharts` and `gradle -Pmodels :models:classDiagrams`.
 - Swagger UI and the OpenAPI definition: the endpoints of the REST API (see REST API).
 
 ## License

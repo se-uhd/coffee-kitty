@@ -8,9 +8,9 @@ Analyzer and draws the diagrams in the notation of UML. This subproject holds th
 
 | Model | Tool and tests | Diagram |
 |---|---|---|
-| `src/main/tla/Consumption.tla` | TLC, `ConsumptionConformanceTest` | `doc/statecharts/Consumption.svg` and `Correction.svg` |
+| `src/main/tla/Consumption.tla` | TLC, `ConsumptionConformanceTest` | [`doc/statecharts/Consumption.svg`](../doc/statecharts/Consumption.svg) and [`Correction.svg`](../doc/statecharts/Correction.svg) |
 | `src/main/tla/ConsumptionConcurrency.tla` | TLC, `ConsumptionConcurrencyTest` | none |
-| `src/main/alloy/DomainModel.als` | Alloy Analyzer, `DomainModelConformanceTest` | `doc/class-diagrams/DomainModel.svg` |
+| `src/main/alloy/DomainModel.als` | Alloy Analyzer, `DomainModelConformanceTest` | [`doc/class-diagrams/DomainModel.svg`](../doc/class-diagrams/DomainModel.svg) |
 
 ```shell
 mise install                             # once: installs tla2tools.jar, which mise.toml pins with its checksum
