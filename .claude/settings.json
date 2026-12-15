@@ -2,24 +2,24 @@
   "hooks": {
     "UserPromptSubmit": [
       {
-        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/code-slop-hook.sh" }]
+        "hooks": [{ "type": "command", "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/code-slop-hook.sh\"; [ -f \"$f\" ] || exit 0; exec sh \"$f\"" }]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash|Edit|Write|MultiEdit",
-        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/code-slop-hook.sh" }]
+        "matcher": "Bash|PowerShell|Monitor|Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/code-slop-hook.sh\"; [ -f \"$f\" ] || exit 0; exec sh \"$f\"" }]
       }
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/code-slop-hook.sh" }]
+        "matcher": "Bash|PowerShell|Monitor",
+        "hooks": [{ "type": "command", "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/code-slop-hook.sh\"; [ -f \"$f\" ] || exit 0; exec sh \"$f\"" }]
       }
     ],
     "Stop": [
       {
-        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/code-slop-hook.sh" }]
+        "hooks": [{ "type": "command", "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/code-slop-hook.sh\"; [ -f \"$f\" ] || exit 0; exec sh \"$f\"" }]
       }
     ]
   }
