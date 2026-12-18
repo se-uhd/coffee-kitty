@@ -35,7 +35,7 @@ jobs:
 
       # Install the Java and Gradle versions that mise.toml pins. The submission action below downloads a separate copy
       # of the same Gradle release.
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
       # The action below needs the exact release of Gradle. Read it from the Gradle that mise installed from the pin of
       # mise.toml.
