@@ -35,7 +35,7 @@ jobs:
 
       # Install the Java and Gradle versions that mise.toml pins. The submission action below downloads a separate copy
       # of the same Gradle release.
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
 
       # The action below needs the exact release of Gradle. Read it from the Gradle that mise installed from the pin of
       # mise.toml.
@@ -44,7 +44,7 @@ jobs:
         run: echo "version=$(gradle --version | awk '/^Gradle /{print $2}')" >> "$GITHUB_OUTPUT"
 
       - name: Resolve and submit the dependency graph
-        uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: ${{ steps.gradle.outputs.version }}
           # Submit only the runtimeClasspath of :application, which holds :domain, :api, :data, and every transitive
