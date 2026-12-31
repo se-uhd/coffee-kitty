@@ -1,0 +1,67 @@
+# The comment rules for Dockerfiles. A doc comment is the comment block at the start of a file after the parser
+# directives, or the block directly above FROM, which starts a stage that COPY --from and --target refer to. Docker does
+# not define doc comments, but the Dockerfiles of the repositories that use code-slop state in their first comment what
+# the image holds. A comment above any other instruction is in the body of a stage, so it is not a doc comment, just as
+# a comment in a function body is not.
+title = "Comments in Dockerfiles"
+kind = "comments"
+doc-markers = []
+doc-header = true
+doc-lead = '(?i)^\s*FROM\s'
+prolog = '(?i)^#\s*(?:syntax|escape|check)\s*='
+# The parser directives of Docker, which can only appear in the first lines of a file, and the suppression comments of
+# hadolint.
+directives = ['(?i)^#\s*(?:syntax|escape|check)\s*=', '^#\s?hadolint\s']
+
+# hadolint decides the base image part of unpinned-dependency of rules/review.toml.
+[[reference]]
+id = "hadolint-dl3006"
+citation = "hadolint wiki, DL3006."
+url = "https://github.com/hadolint/hadolint/wiki/DL3006"
+quote = "Always tag the version of an image explicitly."
+
+[[reference]]
+id = "hadolint-dl3007"
+citation = "hadolint wiki, DL3007."
+url = "https://github.com/hadolint/hadolint/wiki/DL3007"
+quote = "Pin the version explicitly to a release tag."
+
+[[native]]
+tool = "hadolint"
+configured = [
+  { file = ".hadolint.yaml" },
+  { file = ".hadolint.yml" },
+  { file = "mise.toml", contains = '\bhadolint\b' },
+  { file = ".github/workflows/*", contains = '\bhadolint\b' },
+]
+rules = ["DL3006 for a base image without a tag", "DL3007 for a base image with the tag latest"]
+covers = ["unpinned-dependency"]
+references = ["hadolint-dl3006", "hadolint-dl3007"]
+
+[[convention]]
+check = "comment-is-a-reference"
+tool = "check-comments"
+bad = '''
+FROM bash:3.2.57
+# Link bash to /bin/bash as on a Mac.
+RUN ln -s /usr/local/bin/bash /bin/bash'''
+good = '''
+FROM bash:3.2.57
+# ADR-014 the bash of macOS in the place of macOS
+RUN ln -s /usr/local/bin/bash /bin/bash'''
+
+[[convention]]
+check = "short-doc-comment"
+tool = "check-comments"
+bad = '''
+# Image for tests/mac-agent.bats with the bash of macOS, whose scripts in mac/ never run on the
+# VM: bash 3.2.57, at /bin/bash as on a Mac. git, jq, perl, and ssh-keygen stand for the tools
+# of macOS, and the tests replace sw_vers, sysctl, ssh, and launchctl. bats comes from the
+# image of bats-core. The image has no network access when the tests run, so every tool comes
+# from the image and none from a download.
+FROM bash:3.2.57'''
+good = '''
+# Image for tests/mac-agent.bats with the bash of macOS, whose scripts in mac/ never run on the
+# VM: bash 3.2.57, at /bin/bash as on a Mac. git, jq, perl, and ssh-keygen stand for the tools
+# of macOS, and the tests replace sw_vers, sysctl, ssh, and launchctl.
+FROM bash:3.2.57'''

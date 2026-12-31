@@ -28,7 +28,7 @@ class CucumberCorrectionSteps(
 
     private var lastStatus: Int = 0
 
-    @ParameterType("without a note|with the note \"([^\"]*)\"")
+    @ParameterType("""without a note|with the note "([^"]*)"""")
     fun note(text: String?): String? = text
 
     @DataTableType

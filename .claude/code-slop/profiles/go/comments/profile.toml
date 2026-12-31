@@ -1,0 +1,29 @@
+# The comment rules for Go. A doc comment is the comment group directly before a declaration outside a function body,
+# as go/ast attaches it. check-comments finds doc comments with these patterns. It finds a function body by the braces
+# after the keyword func and skips the braces of a struct{} or interface{} result type.
+title = "Comments in Go"
+kind = "comments"
+doc-markers = []
+doc-lead = '^\s*(func|type|var|const|import)\b|^\s+[A-Za-z_][A-Za-z0-9_]*(\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*(\s+[^:\s]|\s*=[^=]|\s*$)'
+package-lead = '^package\b'
+function-lead = '\bfunc\b'
+type-braces = ["struct", "interface"]
+# A comment after a field or a spec outside a function body documents it, except after an import path.
+trailing-doc = true
+trailing-doc-except = '^\s*(import\s+)?([A-Za-z_.][A-Za-z0-9_]*\s+)?"'
+# A Go directive is `//line `, `//export `, `//extern `, or `//` followed by a name, a colon, and a letter or digit, as
+# go/ast defines it, such as `//go:build` and `//nolint:errcheck`. The old build constraint `// +build` and the
+# `#nosec` of gosec are directives too.
+directives = ['^//(?:[a-z0-9]+:[a-z0-9]|nolint\b|line |export |extern )', '^//\s?\+build\b', '^//\s?#nosec\b']
+
+[[convention]]
+check = "comment-is-a-reference"
+tool = "check-comments"
+bad = "func f() {\n\t// Retry once.\n\tg()\n}"
+good = "func f() {\n\t// ADR-007 one retry for a lost connection\n\tg()\n}"
+
+[[convention]]
+check = "short-doc-comment"
+tool = "check-comments"
+bad = "// F does a.\n// It also does b.\n// And c.\n// And d.\n// And e.\nfunc F() {}"
+good = "// F does a, b, and c.\nfunc F() {}"

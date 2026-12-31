@@ -1,3 +1,0 @@
-# The errors of code-slop scan-tests that this repository tolerates: rule, file, and count. A count may only fall (scan-tests --update-baseline).
-searches-console-for-log-level	api/src/test/kotlin/de/seuhd/campuscoffee/api/exceptions/GlobalExceptionHandlerTest.kt	2
-searches-console-for-log-level	application/src/test/kotlin/de/seuhd/campuscoffee/tests/system/UserSystemTests.kt	2

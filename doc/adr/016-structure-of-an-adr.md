@@ -4,7 +4,8 @@
 
 ### Status
 
-Accepted, amended by [ADR-017](017-amendments-of-an-adr.md)
+Accepted, amended by [ADR-017](017-amendments-of-an-adr.md), amended by
+[ADR-031](031-tools-for-the-checks-of-text.md)
 
 ### Date
 

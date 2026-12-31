@@ -1,0 +1,56 @@
+title = "Mockito and mockito-kotlin"
+markers = ['org\.mockito\.']
+header = "import org.mockito.kotlin.verify"
+
+[[native]]
+tool = "detekt"
+configured = [
+  { file = "detekt.yml" },
+  { file = "detekt.yaml" },
+  { file = "*.gradle.kts", contains = '\bdetekt\b' },
+]
+rules = ["ForbiddenImport of org.mockito.kotlin.inOrder and org.mockito.kotlin.verifyNoMoreInteractions, which leaves times(0) and verifyNoInteractions allowed"]
+covers = ["overcoupled-test"]
+
+[[rule]]
+id = "overcoupled-test"
+bad = '''
+verify(repository, times(2)).save(any())
+inOrder(lock, repository)
+'''
+good = '''
+assertThat(repository.findAll()).containsExactly(order)
+verify(repository, never()).delete(any())
+verify(repository, times(0)).delete(any())
+verifyNoInteractions(mailer)
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+verify(repository)
+'''
+good = '''
+verify(repository).save(order)
+'''
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+reason = "Mockito does not expect failures. The assertions of the runner and of AssertJ do."
+
+[[not-applicable]]
+id = "flaky-test"
+variation = "A retry that hides a flaky test"
+reason = "Mockito does not retry tests, because it does not run them."
+
+[diff]
+assertions = ['\bverify\w*\s*(?:<[^>\n]*>)?\s*\(']
+
+# A Mockito stub or verification matches the calls of the system under test against its arguments, or against those of
+# the call after `verify(mock)` or `should()`. `fragile-test` therefore does not read a text in them as a
+# test input. A call such as `thenReturn` sets the result of the stub, which is a test input.
+[doubles]
+checks = ['verify\w*', "whenever", "given", "should"]
+results = ['then[A-Z]\w*', 'will[A-Z]\w*']

@@ -1,17 +1,28 @@
 # The rules that the tasks detektMain, detektTest, and detektTestFixtures of each module apply with type resolution
 # (doc/adr/023-static-analysis-in-the-build.md). The task detekt applies every other rule without type resolution, and
-# these rules report nothing there. Each one matches an inspection of Qodana. Only the rules listed here are active.
+# these rules report nothing there. Each one except ForbiddenMethodCall matches an inspection of Qodana. Only the rules
+# listed here are active.
+standard-library:
+  active: true
+  UnnecessaryLet:
+    active: true
+  UseOrEmpty:
+    active: true
 style:
   active: true
+  # ADR-031 code-slop leaves a test that redirects the console to detekt
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'java.lang.System.setErr'
+        reason: 'Check the log events with a ListAppender. The console text also holds the lines of other loggers.'
+      - value: 'java.lang.System.setOut'
+        reason: 'Check the log events with a ListAppender. The console text also holds the lines of other loggers.'
   OptionalUnit:
     active: true
   UnnecessaryFullyQualifiedName:
     active: true
-  UnnecessaryLet:
-    active: true
   UnusedImport:
-    active: true
-  UseOrEmpty:
     active: true
   VarCouldBeVal:
     active: true

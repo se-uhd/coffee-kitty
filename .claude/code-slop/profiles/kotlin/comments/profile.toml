@@ -1,0 +1,41 @@
+# The comment convention for Kotlin. The detekt rules of code-slop-detekt check it in the build (ADR 006), so
+# check-comments skips Kotlin unless a repository adds it to [comments] languages. detekt.yml next to this profile holds
+# the pattern of ForbiddenComment for markers of unfinished work.
+title = "Comments in Kotlin"
+kind = "comments"
+doc-markers = ["/**"]
+# The directives of IntelliJ IDEA and ktlint in a line or block comment, and the region markers of IntelliJ IDEA.
+directives = [
+  '^/[/*]\s*(?:noinspection|language=|ktlint-disable|ktlint-enable|@formatter:(?:off|on)|<editor-fold|</editor-fold)',
+  '^//(?:end)?region\b',
+]
+
+[[convention]]
+check = "comment-is-a-reference"
+tool = "detekt: code-slop-comments LineComment"
+bad = "// Sets the limit of the checks.\nval limit = 70"
+good = "// ADR-010 the limit of the checks\nval limit = 70"
+
+[[convention]]
+check = "short-reference"
+tool = "detekt: code-slop-comments LineComment"
+bad = "// External: https://example.org/issue The library fails\n// for an empty list, which the caller\n// cannot rule out, so the code\n// checks it first."
+good = "// External: https://example.org/issue The library fails\n// for an empty list, which the caller cannot rule out."
+
+[[convention]]
+check = "short-doc-comment"
+tool = "detekt: code-slop-comments KDocLength"
+bad = "/**\n * Adds.\n *\n * @param x the value,\n *   which is positive\n */\nfun f(x: Int) = x"
+good = "/**\n * Adds.\n *\n * @param x the positive value\n */\nfun f(x: Int) = x"
+
+[[convention]]
+check = "no-private-doc-comment"
+tool = "detekt: code-slop-comments PrivateKDoc"
+bad = "/** Negates. */\nprivate fun negate(x: Int) = -x"
+good = "private fun negate(x: Int) = -x"
+
+[[convention]]
+check = "contract-has-doc-comment"
+tool = "detekt: code-slop-comments UndocumentedContract"
+bad = "package app.ports\n\ninterface UserPort {\n    fun find(id: Long): User?\n}"
+good = "package app.ports\n\n/** Finds the users. */\ninterface UserPort {\n    /** Returns the user with [id], or null. */\n    fun find(id: Long): User?\n}"

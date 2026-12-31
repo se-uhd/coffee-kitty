@@ -5,7 +5,7 @@
 ### Status
 
 Accepted, amended by [ADR-028](028-minimums-of-pit-for-more-mutants.md), amended by
-[ADR-030](030-line-length-inside-strings.md)
+[ADR-030](030-line-length-inside-strings.md), amended by [ADR-031](031-tools-for-the-checks-of-text.md)
 
 ### Date
 
@@ -144,7 +144,7 @@ The limit has to leave every text of a legitimate request whole. The longest pat
 longest message is the message of Jackson for a body of `CreateUserDto` with an unknown field, which has about 400
 characters. Only a client causes a longer text, for example with a long path (ADR-015).
 
-### Limits for text (ADR 013, ADR 016, ADR 018)
+### Limits for text (ADR 013, ADR 016, ADR 018, ADR 031)
 
 * KDoc: on 2026-11-25, 1,719 of the 4,564 lines of production Kotlin were KDoc. The 268 blocks had a median of 6 lines,
   a 90th percentile of 12, and a maximum of 23. The limits are 6 lines on a type and 3 elsewhere.
@@ -157,6 +157,15 @@ characters. Only a client causes a longer text, for example with a long path (AD
 * Requirements: FR-6 needs 101 lines to keep its meaning (ADR 018), and the limit is 110.
 * OpenAPI texts: on 2026-11-26, the 9 summaries had at most 69 characters (90th percentile 68), and the 31 descriptions
   of parameters, schemas, request bodies, and tags at most 162 (90th percentile 83). The limits are 60 and 120.
+* Since 2026-12-31, ADR 031 limits the words of a file instead of the lines of `CHANGELOG.md`, the ADRs, and the
+  requirements above.
+* Words of a document: on 2026-12-31, `README.md` had 1,653 words, FR-6 1,628, `CLAUDE.md` 1,491, FR-8 1,334, and every
+  other requirement and rule file at most 971. The limit is 1,666.
+* Words of an ADR: on 2026-12-31, the longest ADR apart from ADR 010 was ADR 001 with 854. The limit is 1,190.
+* Words of a changelog bullet: on 2026-12-31, 18 bullets of 0.4.2 and older releases had more than 35, the limit. One
+  bullet of a later change had more as well and was split.
+* Words of a bullet of a commit message: on 2026-12-31, the 521 bullets in the 160 commits of `main` without those of
+  Dependabot had a median of 20, a 90th percentile of 25, and a maximum of 28. The limit is 25, and 26 bullets had more.
 
 ### Wait times of tests
 

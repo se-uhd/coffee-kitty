@@ -1,0 +1,97 @@
+# The rules for Markdown files, which check-markdown applies. The judges of the skill review-documents apply the
+# variation with `detection = "judgment"` (ADR 032). Each rule ID is a term that a source uses for the format (ADR 018).
+# The options of a rule are keys of its table in [rules]. Vale checks the word limits of the Markdown files with the
+# rules of plugins/code-slop/vale, which have no rule ID.
+# The table of this rule set in docs/catalog/rules.md is generated from this file.
+# The field `default` holds `on` for a rule that applies in each repository unless `[rules]` turns it off with a
+# reason, and `off` for a convention that a repository turns on in `[rules]` (ADR 021).
+
+[[rule]]
+id = "keep-a-changelog"
+title = "Write the changelog in the format of Keep a Changelog"
+detection = "deterministic"
+default = "on"
+checked-by = ["check-markdown"]
+principle = """
+The changelog must start with its title and have a heading for each version, newest first. Each version must be a \
+SemVer or a CalVer version. A version may only have the sections Added, \
+Changed, Deprecated, Removed, Fixed, and Security, in this order, each once and with at least one bullet.\
+"""
+rationale = "A fixed structure lets a reader and a release tool find a change."
+fix = "Move the entry into its section, turn a line into a bullet, and order the versions."
+exemption = """
+The releases up to the version that `last-unchecked-release` names keep their sections and lines, because a released \
+entry is a record.\
+"""
+references = [
+  "keep-a-changelog-1-1-0",
+  "Keep a Changelog 1.1.0, as coffee-kitty config/markdown/limits.yml cites it"]
+
+[[rule]]
+id = "architecture-decision-record"
+title = "Give each architecture decision record the structure of its template"
+detection = "deterministic"
+default = "on"
+checked-by = ["check-markdown"]
+principle = """
+An architecture decision record must have its number in the file name and exactly one title. It must have the \
+sections and the metadata headings of the template, in the same order. Where the template has them, the record must \
+have a status, a date, and the people involved. The status must be one that the template lists, with links to the \
+records that amend or supersede the record. The number of considered options must stay between `min-options` and \
+`max-options`.\
+"""
+rationale = """
+Michael Nygard proposed records of one or two pages that a reader can scan. A status with links to the records that \
+replace a record shows which decision holds.\
+"""
+fix = "Follow the template, and move details that do not fit into a separate document that the record links to."
+exemption = """
+A record without the section of the considered options needs no options when its template lacks the section or marks \
+it as optional.\
+"""
+references = [
+  "nygard-adr",
+  "Michael Nygard, Documenting Architecture Decisions, as coffee-kitty config/markdown/limits.yml cites it"]
+
+[[rule.variation]]
+title = "Number the decision records without a gap"
+detection = "deterministic"
+checked-by = ["check-markdown"]
+principle = """
+The numbers of the architecture decision records in a folder must run from 1 to the highest without a gap or a \
+duplicate.\
+"""
+rationale = "A reference names a record by its number. A duplicate makes the reference ambiguous."
+fix = "Renumber the new record."
+exemption = "None. A reference names a record by its number in each folder of records."
+references = ["coffee-kitty, doc/adr/016-structure-of-an-adr.md"]
+
+[[rule.variation]]
+title = "Answer the questions of the template in each section"
+detection = "judgment"
+principle = """
+Each section of an architecture decision record must answer the questions that the template asks in the HTML comments \
+below the same heading. The title and the metadata headings count as sections. An answer states the content that the \
+question asks for, such as the reason for the selected option. A sentence that only names the topic is no answer. The \
+sections must also agree with each other: The decision selects one of the considered options, and it answers the \
+question of the title.\
+"""
+rationale = """
+The template asks for what a reader needs before changing the decision, such as the options that were rejected and the \
+reason. A record with every heading but without an answer passes a check of the structure, and the reader has to ask \
+the people involved.\
+"""
+fix = """
+Add the missing answer from the code, the commit messages, or the people involved. When none of them has the answer, \
+ask the maintainer. Never invent an option or a reason.\
+"""
+exemption = """
+A sentence of the template that allows content, such as "The section can list the pros and cons", asks for nothing, \
+and neither does a comment on the names or the numbers of the files. An answer in another section of the record is no \
+finding. What check-markdown decides, such as a missing heading or an unknown status, is not part of this variation, \
+and neither is a template without questions.\
+"""
+references = [
+  "nygard-adr",
+  "Michael Nygard, Documenting Architecture Decisions, as coffee-kitty config/markdown/limits.yml cites it",
+  "code-slop, docs/adr/032-a-judge-for-the-content-of-an-adr.md"]

@@ -1,0 +1,16 @@
+{
+  "extensions": {
+    "markdown-tables": {"enabled": true}
+  },
+  "plugins": {
+    "selectively_enable_rules": true,
+    "md013": {
+      "enabled": true,
+      "line_length": 120,
+      "heading_line_length": 120,
+      "code_blocks": false,
+      "tables": false,
+      "strict": false
+    }
+  }
+}

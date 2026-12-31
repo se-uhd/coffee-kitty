@@ -9,6 +9,9 @@ paths:
   - ".github/**"
   - "config/**"
   - ".claude/code-slop/**"
+  - "code-slop.toml"
+  - ".ai-slop/**"
+  - ".markdownlint-cli2.yaml"
   - "coverage/**"
   - "scripts/**"
 ---
@@ -27,16 +30,20 @@ paths:
 - The root `gradle.properties` turns on the configuration cache. A task action must not reference a top-level value of
   its build script or a `Configuration`. Copy such a value into a local `val` first, and wrap a `Configuration` in
   `files(...)`.
-- `org.gradle.warning.mode=none` in `gradle.properties` hides every deprecation warning of Gradle, also the warnings
-  about the build scripts of this project. `gradle build --warning-mode all` shows them.
+- Gradle prints only that a build used a deprecated feature. `gradle build --warning-mode all` shows each warning, such
+  as the one that the plugin of PIT causes with `Configuration.setVisible`.
 - `application` depends on `data` at compile scope, not `runtimeOnly`, so that the IDE resolves the configuration keys
   of the `*Properties` classes in the data module.
 - detekt and ktlint run on their own Kotlin compilers, which the catalog entries `detekt-kotlin` and `ktlint-kotlin` set
   independently of the entry `kotlin`. When you update detekt, set `detekt-kotlin` to the Kotlin version with which the
   new detekt release was built. On a mismatch, detekt reports "detekt was compiled with Kotlin X".
-- code-slop (se-uhd/code-slop-skill) checks the commits, the Markdown files, the comments, and the tests (ADR 013).
-  `mise.toml` pins its version, and `mise.toml` and `gradle/verification-metadata.xml` hold the checksums of its jars.
-  After an update, run `code-slop vendor` (the jar of `mise where http:code-slop-cli`) to copy its new files.
+- code-slop (se-uhd/code-slop-skill) checks the comments, the tests, the changelog, and the ADRs with `code-slop.toml`
+  (ADR 013). `mise.toml` pins its version, and `mise.toml` and `gradle/verification-metadata.xml` hold the checksums of
+  its jars. After an update, run `.claude/code-slop/hooks/run-code-slop.sh install-vendored-copy` to copy its new files.
+- `markdownLineLength` runs markdownlint-cli2, and `markdownWordLimits` runs Vale, both through `mise exec`. A Markdown
+  file outside the folders of `markdownWordLimits` needs its path in that task and in `config/markdown/word-limits.ini`.
+- `.ai-slop/` holds copies of the scripts of se-uhd/ai-slop-skill, which check the commit messages with Python 3. The
+  hooks of code-slop for Claude Code and Codex need `jq` (ADR 031).
 - The Kotlin compiler fails on a warning, also in a Gradle script (ADR-023). The task `detekt` of each module applies
   all rules of detekt to `src/main`, `src/test`, and `src/testFixtures`, and `detektMain`, `detektTest`, and
   `detektTestFixtures` apply the rules of `config/detekt/type-resolution.yml` with type resolution. The root task

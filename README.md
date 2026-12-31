@@ -52,15 +52,18 @@ same way for every module (ADR 001 in `doc/adr/`). The other subprojects hold no
 - `models`: TLA+ and Alloy models of the domain, the tests that check them against the code, and the code that draws
   the models as diagrams in `doc/` (`models/README.md`). Gradle includes it only with `-Pmodels`.
 
-The root build runs [code-slop](https://github.com/se-uhd/code-slop-skill), which checks comments, Markdown files, and
-commit messages (ADR 013) and finds tests that cannot fail. Its task `scanTests` scans the tests
-(`.claude/rules/tests.md`), `markdownLimits` checks `config/markdown/limits.yml`, and `detektBuildLogic` applies detekt
-with the comment rules of code-slop to `build-logic` and the Gradle scripts (ADR 023). `gradle check` runs these tasks.
+The root build runs [code-slop](https://github.com/se-uhd/code-slop-skill), which checks comments, the changelog, and
+the ADRs (ADR 013) and finds tests that cannot fail. Its task `scanTests` scans the tests (`.claude/rules/tests.md`),
+`markdownStructure` checks the changelog and the ADRs, and `detektBuildLogic` applies detekt with the comment rules of
+code-slop to `build-logic` and the Gradle scripts (ADR 023). markdownlint and Vale check the length of the Markdown
+files (ADR 031). `gradle check` runs all these checks.
 
 ## Prerequisites
 
-- Java 25, Gradle 9.9, and TLC, the model checker of TLA+, which [mise](https://mise.jdx.dev/) installs from
-  `mise.toml`. The repository has no `gradlew`. Only `gradle -Pmodels build` runs TLC on the models in `models/`.
+- Java 25, Gradle 9.9, the linters of the Markdown files, and TLC, the model checker of TLA+, which
+  [mise](https://mise.jdx.dev/) installs from `mise.toml`. `gradle build` runs the linters with the command `mise`. The
+  repository has no `gradlew`. Only `gradle -Pmodels build` runs TLC on the models in `models/`.
+- Python 3, for the check of the commit messages.
 - Docker, for the local PostgreSQL database and for the tests that use Testcontainers.
 
 `gradle/gradle-daemon-jvm.properties` requires JDK 25 for the Gradle daemon, the background process that runs the
@@ -162,7 +165,7 @@ gradle ktlintFormat                       # fix the formatting violations in pla
 gradle :coverage:testCodeCoverageReport   # the coverage report of all modules
 gradle :domain:pitest                     # the mutation tests of the domain services with PIT, without Docker
 gradle cpd                                # CPD, the copy-paste detector of PMD, on the production code
-gradle markdownLimits                     # the limits of the Markdown files
+gradle markdownLineLength markdownWordLimits   # the limits of the Markdown files
 gradle detekt detektBuildLogic            # detekt on every Kotlin file, without the rules with type resolution
 ```
 
@@ -180,8 +183,8 @@ push to `main`, the workflow `.github/workflows/dependency-submission.yml` submi
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), with a subject such as
 `fix(data): name the SQL state of a refused value` and a body of bullets (`doc/adr/013-limits-for-text.md`), which one
 sentence that summarizes the change may open (`doc/adr/026-summary-sentence-of-a-commit-message.md`).
-`scripts/check-commit-message.sh` checks a message with the tools that `mise install` installs, and `mise install`
-also enables the script as a Git hook in your clone. If the hook is off, enable it with:
+`scripts/check-commit-message.sh` checks a message with the scripts of ai-slop in `.ai-slop/`, and `mise install`
+enables it as a Git hook in your clone. If the hook is off, enable it with:
 
 ```shell
 git config core.hooksPath .githooks

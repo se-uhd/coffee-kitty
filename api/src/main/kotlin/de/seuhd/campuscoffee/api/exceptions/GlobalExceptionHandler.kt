@@ -193,7 +193,7 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
     private companion object {
         private val log = KotlinLogging.logger {}
 
-        private val CONTROL_AND_LINE_SEPARATOR_CHARACTERS = Regex("[\\p{Cc}\\u2028\\u2029]")
+        private val CONTROL_AND_LINE_SEPARATOR_CHARACTERS = Regex("""[\p{Cc}\u2028\u2029]""")
 
         // ADR-010 the length of a logged text
         private const val MAX_LOGGED_LENGTH = 500

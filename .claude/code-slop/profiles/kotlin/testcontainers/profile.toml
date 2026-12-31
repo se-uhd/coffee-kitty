@@ -1,0 +1,37 @@
+title = "Testcontainers"
+markers = ['org\.testcontainers\.']
+header = "import org.testcontainers.junit.jupiter.Testcontainers"
+
+[[rule]]
+id = "neverfail-test"
+variation = "A check that is skipped or ignored"
+bad = '''
+@Testcontainers(disabledWithoutDocker = true)
+class RepositoryTest
+'''
+good = '''
+@Testcontainers
+class RepositoryTest
+'''
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+reason = "Testcontainers starts dependencies and has no assertions."
+
+[[not-applicable]]
+id = "overcoupled-test"
+reason = "Testcontainers does not count calls, because it runs real dependencies instead of doubles."
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+reason = "Testcontainers does not expect failures."
+
+[[not-applicable]]
+id = "flaky-test"
+variation = "A retry that hides a flaky test"
+reason = "Testcontainers retries a failed container start, not a failed test."
+
+[diff]
+skips = ['\bdisabledWithoutDocker\s*=\s*true\b']

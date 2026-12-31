@@ -1,0 +1,47 @@
+title = "Spring Boot Test"
+markers = ['org\.springframework\.']
+names = ["Spring", "Spring Boot"]
+header = "import org.springframework.boot.test.system.OutputCaptureExtension"
+
+[[native]]
+tool = "detekt"
+configured = [
+  { file = "detekt.yml" },
+  { file = "detekt.yaml" },
+  { file = "*.gradle.kts", contains = '\bdetekt\b' },
+]
+rules = [
+  "ForbiddenImport of org.springframework.boot.test.system.OutputCaptureExtension, CapturedOutput, OutputCaptureRule, and OutputCapture",
+  "ForbiddenMethodCall with java.lang.System.setOut and java.lang.System.setErr",
+  "ForbiddenMethodCall with is2xxSuccessful, is3xxRedirection, is4xxClientError, and is5xxServerError of the status matchers of MockMvc and WebTestClient",
+]
+covers = ["fragile-test", "neverfail-test"]
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+client.get().uri("/orders/7").exchange().expectStatus()
+client.get().uri("/orders/7").exchange().expectBody().jsonPath("$.total")
+'''
+good = '''
+client.get().uri("/orders/7").exchange().expectStatus().isOk()
+client.get().uri("/orders/7").exchange().expectBody().jsonPath("$.total").isEqualTo(300)
+'''
+
+[[not-applicable]]
+id = "overcoupled-test"
+reason = "A Spring test uses Mockito or MockK doubles, which their profiles check. The expected count of a MockRestServiceServer describes the exchange with a server, and a reviewer judges it."
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+reason = "Spring Boot Test does not expect failures. The assertions of the runner and of AssertJ do."
+
+[[not-applicable]]
+id = "flaky-test"
+variation = "A retry that hides a flaky test"
+reason = "Spring Boot Test does not retry tests."
+
+[diff]
+assertions = ['\.andExpect\w*\s*[({]', '\.expect(?:Status|Body|Header|Cookie)\w*\s*\(']

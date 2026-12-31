@@ -21,7 +21,7 @@ class CucumberDepositSteps(
      *
      * @param amount the amount in euros with two decimal places
      */
-    @ParameterType("(\\d+\\.\\d{2}) €")
+    @ParameterType("""(\d+\.\d{2}) €""")
     fun euros(amount: String): Long = amount.replace(".", "").toLong()
 
     /**

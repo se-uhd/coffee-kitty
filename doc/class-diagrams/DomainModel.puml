@@ -2,7 +2,7 @@
 !pragma layout smetana
 hide methods
 skinparam classAttributeIconSize 0
-title Domain model of Coffee Kitty (DomainModel.als)
+title Domain model of Coffee Kitty
 class User {
   loginName : Text
   emailAddress : Text
@@ -47,8 +47,8 @@ Payment "*" --> "0..1" User : user
 legend right
 |= Rule |= Kind |= Result |
 | OneConsumptionPerUser | fact | assumed |
-| AsManyConsumptionsAsUsers | assertion | holds |
-| NoTextPropertyAcceptsNUL | assertion | holds |
+| AsManyConsumptionsAsUsers | assert | holds |
+| NoTextPropertyAcceptsNUL | assert | holds |
 endlegend
-caption Multiplicities at the source ends of the arrows were derived with the Alloy Analyzer (scope 4).
+caption The classes come from the Alloy model DomainModel.als, and the Alloy Analyzer derived the multiplicities\nat the source ends of the arrows (default scope).
 @enduml

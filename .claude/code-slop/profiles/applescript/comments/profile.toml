@@ -1,0 +1,13 @@
+# The comment rules for AppleScript. A doc comment is the comment before the first code or directly above a handler.
+title = "Comments in AppleScript"
+kind = "comments"
+doc-markers = []
+doc-header = true
+doc-lead = '^\s*on\s+[A-Za-z_]'
+directives = []
+
+[[convention]]
+check = "comment-is-a-reference"
+tool = "check-comments"
+bad = "use scripting additions\n-- Activate Mail.\ntell application \"Mail\" to activate"
+good = "use scripting additions\n-- ADR-006 Mail must be in front for the paste\ntell application \"Mail\" to activate"

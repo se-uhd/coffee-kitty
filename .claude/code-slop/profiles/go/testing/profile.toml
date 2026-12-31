@@ -1,0 +1,207 @@
+title = "The testing package of Go"
+
+[[reference]]
+id = "go-testing"
+citation = "Package testing, Go standard library documentation."
+url = "https://pkg.go.dev/testing"
+quote = "func TestXxx(*testing.T) where Xxx does not start with a lowercase letter."
+
+[[native]]
+tool = "go vet"
+configured = [{ file = "*_test.go" }]
+rules = ["the tests analyzer, which go test also runs and which fails the package when a test has a wrong signature or name"]
+covers = ["neverfail-test"]
+
+[[rule]]
+id = "neverfail-test"
+variation = "A check that is skipped or ignored"
+bad = '''
+func TestTotal(t *testing.T) {
+	t.Skip()
+}
+'''
+good = '''
+func TestTotal(t *testing.T) {
+	t.Skip("needs the price service of issue 42")
+}
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+func TestTotal(t *testing.T) {
+	if got := total(); got != 300 {
+		t.Logf("total = %d", got)
+	}
+}
+'''
+good = '''
+func TestTotal(t *testing.T) {
+	if got := total(); got != 300 {
+		t.Errorf("total = %d, want 300", got)
+	}
+}
+'''
+
+[[rule]]
+id = "fixed-wait"
+bad = '''
+func TestPoll(t *testing.T) {
+	start()
+	time.Sleep(time.Second)
+}
+'''
+good = '''
+func TestPoll(t *testing.T) {
+	start()
+	for deadline := time.Now().Add(time.Second); !done(); {
+		if time.Now().After(deadline) {
+			t.Fatal("not done")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "The test checks only its own setup or its own double"
+bad = '''
+func TestPoll(t *testing.T) {
+	p := newPoller()
+	p.pollWait = time.Millisecond
+}
+'''
+good = '''
+func TestPoll(t *testing.T) {
+	p := newPoller(withClock(fakeClock))
+	cfg.SearchTimeout = time.Minute
+}
+
+var (
+	replyWait = 90 * time.Second
+)
+'''
+
+[[rule]]
+id = "sensitive-equality"
+bad = '''
+if err.Error() != ErrNotFound.Error() {
+	t.Fatal(err)
+}
+'''
+good = '''
+if !errors.Is(err, ErrNotFound) {
+	t.Fatal(err)
+}
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+if got != got {
+	t.Fatal(got)
+}
+'''
+good = '''
+if got != 300 {
+	t.Fatal(got)
+}
+'''
+
+[[rule]]
+id = "flaky-test"
+variation = "An uncontrolled wall clock, time zone, or locale"
+bad = '''
+order := Order{CreatedAt: time.Now()}
+'''
+good = '''
+order := Order{CreatedAt: time.Date(2026, 11, 27, 10, 0, 0, 0, time.UTC)}
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "The test checks only its own setup or its own double"
+bad = '''
+func (l *fakeLogger) Info(msg string, _ ...any) {
+	l.messages = append(l.messages, msg)
+}
+'''
+good = '''
+func (l *fakeLogger) Info(msg string, args ...any) {
+	l.records = append(l.records, record{msg, args})
+}
+'''
+
+[[rule]]
+id = "fragile-test"
+variation = "The test repeats a text that the production code spells out"
+bad = '''
+func TestOrder(t *testing.T) {
+	if err.Error() != "an order needs at least one item" {
+		t.Fatal(err)
+	}
+}
+'''
+good = '''
+func TestOrder(t *testing.T) {
+	if !errors.Is(err, ErrEmptyOrder) {
+		t.Fatal(err)
+	}
+}
+'''
+production-path = "order.go"
+production = '''
+var ErrEmptyOrder = errors.New("an order needs at least one item")
+'''
+
+[[rule]]
+id = "production-logic-in-test"
+bad = '''
+func TestTitle(t *testing.T) {
+	if err := setTitle(strings.Repeat("x", maxTitleRunes+1)); err == nil {
+		t.Fatal("the title is too long")
+	}
+}
+'''
+good = '''
+func TestTitle(t *testing.T) {
+	if err := setTitle(strings.Repeat("x", 81)); err == nil {
+		t.Fatalf("a title of %d characters is too long", maxTitleRunes+1)
+	}
+}
+'''
+production-path = "title.go"
+production = '''
+const maxTitleRunes = 80
+'''
+
+[[not-applicable]]
+id = "overcoupled-test"
+reason = "The testing package has no doubles, and go/testify covers the call counts of its mocks."
+
+[[not-applicable]]
+id = "testing-implementation-details"
+variation = "The test reaches into internals"
+reason = "A test in the same package reads unexported fields by design. A reviewer judges a field that only the production code should set."
+
+[[not-applicable]]
+id = "testing-implementation-details"
+variation = "The test searches the source text where it could test the behavior"
+reason = "Tests rarely read the source text of the package, and a reviewer judges a test that does."
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+reason = "The testing package has no expected errors. go/testify covers its error assertions."
+
+[[not-applicable]]
+id = "flaky-test"
+variation = "A retry that hides a flaky test"
+reason = "go test does not retry a failed test."
+
+[diff]
+assertions = ['\bt\.(?:Error|Errorf|Fatal|Fatalf|Fail|FailNow)\s*\(']
+skips = ['\bt\.Skip\w*\s*\(']

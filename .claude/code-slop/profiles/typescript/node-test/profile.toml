@@ -1,0 +1,74 @@
+title = "The test runner and assert module of Node.js"
+markers = ['node:test', 'node:assert']
+names = ["node:test", "node:assert"]
+header = "import test from 'node:test'"
+
+[[native]]
+tool = "Node.js"
+configured = [
+  { file = "package.json", contains = "--test-forbid-only" },
+  { file = ".github/workflows/*", contains = "--test-forbid-only" },
+]
+rules = ["the option --test-forbid-only of node --test, from Node.js 26.14.0"]
+covers = ["neverfail-test"]
+
+[[native]]
+tool = "typescript-eslint"
+configured = [{ file = "package.json", contains = '"(?:typescript-eslint|@typescript-eslint/eslint-plugin)"' }]
+rules = ["no-floating-promises with ignoreVoid: false", "no-misused-promises"]
+covers = ["neverfail-test"]
+
+[[rule]]
+id = "neverfail-test"
+variation = "A check that is skipped or ignored"
+bad = '''
+test.skip('adds the prices', () => {})
+test('reads the plist', { skip: true }, () => {})
+'''
+good = '''
+test('adds the prices', () => {})
+test('reads the plist', { skip: process.platform !== 'darwin' && 'plutil exists only on macOS' }, () => {})
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+bad = '''
+assert.throws(() => order(-1))
+await assert.rejects(load(-1), 'loading fails')
+'''
+good = '''
+assert.throws(() => order(-1), InvalidQuantityError)
+await assert.rejects(load(-1), /not found/)
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+assert.ok(true)
+assert.equal(total, total)
+assert.deepEqual(hello.session, { host: (hello.session as { host: string }).host, cwd: '/tmp' })
+'''
+good = '''
+assert.equal(total([1, 2]), 3)
+'''
+
+[[rule]]
+id = "overcoupled-test"
+bad = '''
+assert.strictEqual(save.mock.callCount(), 2)
+'''
+good = '''
+assert.deepStrictEqual(store.orders(), [order])
+assert.strictEqual(remove.mock.callCount(), 0)
+'''
+
+[[not-applicable]]
+id = "flaky-test"
+variation = "A retry that hides a flaky test"
+reason = "The runner reruns failed tests only with the command-line option --test-rerun-failures, which the command `scan-tests` does not read."
+
+[diff]
+assertions = ['\bassert(?:\.\w+)*\s*\(']
+skips = ['\b(?:it|test|describe|suite)\.(?:skip|todo)\s*\(', '\bt\.(?:skip|todo)\s*\(', '''\b(?:skip|todo)\s*:\s*(?:true\b|["'\x60])''']

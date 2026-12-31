@@ -1,0 +1,72 @@
+title = "Jest"
+markers = ['@jest/globals', '\bjest\.']
+header = "import { expect, jest, test } from '@jest/globals'"
+
+[[build]]
+file = "package.json"
+contains = '"jest"'
+
+[[native]]
+tool = "eslint-plugin-jest"
+configured = [{ file = "package.json", contains = '"eslint-plugin-jest"' }]
+rules = [
+  "jest/no-focused-tests",
+  "jest/no-disabled-tests",
+  "jest/valid-expect",
+  "jest/no-restricted-jest-methods with retryTimes",
+  "jest/no-restricted-matchers with toBeDefined and toBeTruthy",
+  "jest/no-large-snapshots",
+]
+covers = ["neverfail-test", "flaky-test", "fragile-test"]
+variations = ["A check that is skipped or ignored", "A retry that hides a flaky test"]
+
+[[native]]
+tool = "typescript-eslint"
+configured = [{ file = "package.json", contains = '"(?:typescript-eslint|@typescript-eslint/eslint-plugin)"' }]
+rules = ["no-floating-promises with ignoreVoid: false", "no-misused-promises"]
+covers = ["neverfail-test"]
+
+[[rule]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+bad = '''
+expect(() => order(-1)).toThrow()
+'''
+good = '''
+expect(() => order(-1)).toThrow(InvalidQuantityError)
+expect(() => order(1)).not.toThrow()
+'''
+
+[[rule]]
+id = "overcoupled-test"
+bad = '''
+expect(save).toHaveBeenCalledTimes(2)
+'''
+good = '''
+expect(store.orders()).toEqual([order])
+expect(remove).toHaveBeenCalledTimes(0)
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+expect(true).toBe(true)
+expect(total).toEqual(total)
+'''
+good = '''
+expect(total([1, 2])).toBe(3)
+'''
+
+[queries]
+calls = ['(?:query|get|find)(?:All)?By(?:Text|LabelText|PlaceholderText|DisplayValue|AltText|Title)', 'querySelector(?:All)?']
+present = ["toBeInTheDocument"]
+
+[diff]
+assertions = ['\bexpect\s*[(.]']
+skips = ['\b(?:it|test|describe)\.skip\s*\(', '\bx(?:it|test|describe)\s*\(']
+build-files = ["jest.config.*"]
+
+[[diff.thresholds]]
+files = ["package.json"]
+keys = ['jest\.coverageThreshold\..*']

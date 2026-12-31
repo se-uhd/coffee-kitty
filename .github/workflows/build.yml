@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false # no step pushes back to the repository
           fetch-depth: 0 # the check of the commit messages reads the commits since the base branch
 
-      # Install the versions of Java, Gradle, TLC, and code-slop that mise.toml pins.
+      # Install the versions of the tools that mise.toml pins, such as Java, Gradle, TLC, code-slop, and Vale.
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
 
       # actionlint checks the syntax and the shell of the workflows, and zizmor their security, without the network. The
@@ -41,25 +41,31 @@ jobs:
           zizmor --offline --persona pedantic .github/workflows/
 
       # Fail when a commit message breaks the format of doc/adr/013-limits-for-text.md. A pull request checks its
-      # commits; a push to main checks the pushed commits, or every commit when the old head is unknown after a rewrite.
+      # commits, and a push to main checks the pushed commits. When the old head is unknown after a rewrite, the step
+      # checks every commit after FORMAT_START, the last commit before the limit of 25 words for a bullet
+      # (doc/adr/031-tools-for-the-checks-of-text.md), or every commit when the rewrite replaced that one too.
       - name: Check commit messages
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+          FORMAT_START: ea663c6a04bdb312969636f34b88b1e957db7ba9
         run: |
           scripts/test-check-commit-message.sh
-          if git rev-parse -q --verify "$BASE^{commit}" >/dev/null; then range="$BASE..HEAD"; else range=HEAD; fi
+          if git rev-parse -q --verify "$BASE^{commit}" >/dev/null; then range="$BASE..HEAD"
+          elif git merge-base --is-ancestor "$FORMAT_START" HEAD 2>/dev/null; then range="$FORMAT_START..HEAD"
+          else range=HEAD; fi
           scripts/check-commit-message.sh --range "$range"
 
-      # The skills, catalogs, and launchers of code-slop in .claude/ are the copy that code-slop vendor wrote with the
-      # version that mise.toml pins (docs/consumers.md of se-uhd/code-slop-skill). A fork, such as the fork of a
-      # student, may edit a vendored skill, so only se-uhd/coffee-kitty checks the copy.
+      # The files in .claude/code-slop/ and the skills of code-slop in .claude/skills/ and .agents/skills/ are the copy
+      # that install-vendored-copy wrote with the version that mise.toml pins. A fork, such as the fork of a student, may
+      # edit a copied skill, so only se-uhd/coffee-kitty checks the copy. The step runs the jar of mise, because the
+      # wrapper script belongs to the copy.
       - name: Check the vendored copy of code-slop
         if: github.repository == 'se-uhd/coffee-kitty'
         run: |
           version=$(mise current http:code-slop-cli)
           jar="$(mise where http:code-slop-cli)/code-slop-cli-$version.jar"
           [ "$(java -jar "$jar" --version)" = "code-slop $version" ] || { echo "::error::$jar is not $version"; exit 1; }
-          java -jar "$jar" vendor --check
+          java -jar "$jar" check-vendored-copy
 
       # Fail before the build when the version in gradle.properties differs from the latest release in CHANGELOG.md.
       - name: Check version is in sync with the changelog

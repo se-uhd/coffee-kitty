@@ -1,0 +1,176 @@
+title = "The Kotlin and Java standard libraries"
+names = ["Java", "JVM"]
+
+[[native]]
+tool = "detekt"
+configured = [
+  { file = "detekt.yml" },
+  { file = "detekt.yaml" },
+  { file = "*.gradle.kts", contains = '\bdetekt\b' },
+]
+rules = ["ForbiddenMethodCall with java.lang.Thread.sleep and java.time.Instant.now(), which leaves Instant.now(clock) allowed, with type resolution in detektTest"]
+covers = ["fixed-wait", "flaky-test"]
+
+[[rule]]
+id = "fixed-wait"
+bad = '''
+Thread.sleep(500)
+repeat(3) {
+    Thread.sleep(1000)
+}
+'''
+good = '''
+clock.advance(Duration.ofMillis(500))
+assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue()
+'''
+
+[[rule]]
+id = "testing-implementation-details"
+variation = "The test reaches into internals"
+bad = '''
+val field = Cart::class.java.getDeclaredField("items")
+field.isAccessible = true
+'''
+good = '''
+assertThat(cart.items()).containsExactly(item)
+'''
+
+[[rule]]
+id = "testing-implementation-details"
+variation = "The test searches the source text where it could test the behavior"
+bad = '''
+val source = Path.of("src/main/kotlin/Cart.kt").readText()
+'''
+good = '''
+val cart = Cart(listOf(item))
+'''
+
+[[rule]]
+id = "flaky-test"
+variation = "An uncontrolled wall clock, time zone, or locale"
+bad = '''
+val order = Order(createdAt = Instant.now())
+'''
+good = '''
+val order = Order(createdAt = Instant.parse("2026-11-27T10:00:00Z"))
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A check that is skipped or ignored"
+bad = '''
+runCatching { assertThat(service.count()).isEqualTo(1) }
+runCatching { service.order(1) }
+'''
+good = '''
+service.order(1)
+assertThat(service.count()).isEqualTo(1)
+'''
+
+[[rule]]
+id = "production-logic-in-test"
+bad = '''
+golden.writeText(render(order))
+'''
+good = '''
+assertThat(render(order)).isEqualTo(golden.readText())
+tempDir.resolve("order.txt").writeText(render(order))
+'''
+
+[[rule]]
+id = "production-logic-in-test"
+production-path = "src/main/kotlin/Note.kt"
+production = '''
+class Note(val text: String) {
+    companion object {
+        const val MAX_LENGTH = 500
+    }
+}
+'''
+bad = '''
+val text = "a".repeat(Note.MAX_LENGTH + 1)
+'''
+good = '''
+val text = "a".repeat(501)
+'''
+
+[[rule]]
+id = "fragile-test"
+variation = "The test repeats a text that the production code spells out"
+bad = '''
+assertThat(error.message).isEqualTo("An order needs at least one item")
+'''
+good = '''
+assertThat(error.code).isEqualTo(ErrorCode.EMPTY_ORDER)
+'''
+production-path = "src/main/kotlin/Order.kt"
+production = '''
+fun check(order: Order) = require(order.items.isNotEmpty()) { "An order needs at least one item" }
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "The test checks only its own setup or its own double"
+bad = '''
+@SpringBootTest
+class OrderServiceIntegrationTest {
+    @MockitoBean
+    lateinit var orders: OrderService
+
+    @Test
+    fun `stores an order`() {
+        whenever(orders.all()).thenReturn(listOf("tea"))
+
+        assertThat(orders.all()).containsExactly("tea")
+    }
+}
+'''
+good = '''
+@SpringBootTest
+class OrderServiceIntegrationTest {
+    @Autowired
+    lateinit var orders: OrderService
+
+    @MockitoBean
+    lateinit var payments: PaymentClient
+
+    @Test
+    fun `stores an order`() {
+        orders.add("tea")
+
+        assertThat(orders.all()).containsExactly("tea")
+    }
+}
+'''
+
+[[not-applicable]]
+id = "sensitive-equality"
+reason = "A test compares an exception by its type, and a reviewer judges a comparison of the string form of an object."
+
+[diff]
+assertions = ['\bassert\s*\(']
+build-files = ["gradle.properties", "*.gradle", "*.gradle.kts", "pom.xml"]
+
+# A system test gets or calls a component of the application or a database here (ADR 036)
+[diff.back-doors]
+files = [
+    "*SystemTest.kt",
+    "*SystemTests.kt",
+    "**/test/system/**",
+    "**/tests/system/**",
+    "**/systemtest/**",
+    "**/systemTest/**",
+]
+syntax = [
+    # An injected client sends the requests of the test
+    '@(?:Autowired|Inject|Resource|PersistenceContext)\b(?!(?:\s+\w+)+\s*:\s*(?:\w*Rest(?:Template(?:Builder)?|Operations|Client|TestClient)|\w*WebTestClient|WebClient|MockMvc\w*|\w*HttpClient)\b)',
+    '@(?:MockitoSpyBean|SpyBean|MockkSpyBean|SpykBean)\b',
+    # A test also calls a component that its base class or its constructor injects
+    '\b(?!\w*[eE]xecutorService\b)[a-z]\w*(?:Service|Repository)\s*\??\.\s*\w',
+    '(?<![.\w])(?:DataSource|DriverManager|EntityManager|\w*(?:Jdbc|Mongo|Redis)(?:Template|Client))\b',
+]
+
+# The coverage targets of Codecov, which count in a repository of any language
+[[diff.thresholds]]
+files = ["codecov.yml", "codecov.yaml", ".codecov.yml", ".codecov.yaml"]
+keys = ['.*\.target']

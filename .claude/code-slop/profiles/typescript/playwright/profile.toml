@@ -1,0 +1,94 @@
+title = "Playwright Test"
+markers = ['@playwright/test']
+names = ["Playwright"]
+header = "import { expect, test } from '@playwright/test'"
+
+[[reference]]
+id = "eslint-playwright-await"
+citation = "eslint-plugin-playwright, rule missing-playwright-await."
+url = "https://github.com/playwright-community/eslint-plugin-playwright/blob/main/docs/rules/missing-playwright-await.md"
+quote = "This rule checks that async Playwright APIs are properly awaited or returned."
+
+[[reference]]
+id = "eslint-playwright-focused"
+citation = "eslint-plugin-playwright, rule no-focused-test."
+url = "https://github.com/playwright-community/eslint-plugin-playwright/blob/main/docs/rules/no-focused-test.md"
+quote = "Disallow usage of .only annotation (no-focused-test)"
+
+[[reference]]
+id = "eslint-playwright-skipped"
+citation = "eslint-plugin-playwright, rule no-skipped-test."
+url = "https://github.com/playwright-community/eslint-plugin-playwright/blob/main/docs/rules/no-skipped-test.md"
+quote = "Disallow usage of the .skip annotation (no-skipped-test)"
+
+[[reference]]
+id = "playwright-forbid-only"
+citation = "Playwright, class TestConfig, option forbidOnly."
+url = "https://playwright.dev/docs/api/class-testconfig"
+quote = "Whether to exit with an error if any tests or groups are marked as test.only() or test.describe.only(). Useful on CI."
+
+[[reference]]
+id = "playwright-testconfig"
+citation = "Playwright, class TestConfig, options retries and failOnFlakyTests."
+url = "https://playwright.dev/docs/api/class-testconfig"
+quote = "failOnFlakyTests: Whether to exit with an error if any tests are marked as flaky. Useful on CI."
+
+[[native]]
+tool = "eslint-plugin-playwright"
+configured = [{ file = "package.json", contains = '"eslint-plugin-playwright"' }]
+rules = [
+  "missing-playwright-await",
+  "no-focused-test",
+  "no-skipped-test with disallowFixme: true",
+  "require-annotation-reason",
+  "valid-expect",
+  "no-wait-for-timeout",
+]
+covers = ["neverfail-test", "fixed-wait"]
+variations = ["A check that is skipped or ignored", "A fixed wait"]
+references = ["eslint-playwright-await", "eslint-playwright-focused", "eslint-playwright-skipped"]
+
+[[native]]
+tool = "playwright.config"
+configured = [{ file = "playwright.config.*", contains = '\bforbidOnly\b' }]
+rules = ["forbidOnly: !!process.env.CI", "failOnFlakyTests: !!process.env.CI"]
+covers = ["neverfail-test", "flaky-test"]
+variations = ["A retry that hides a flaky test"]
+references = ["playwright-forbid-only", "playwright-testconfig"]
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+test('shows the order', async ({ page }) => {
+  expect(true).toBe(true)
+})
+'''
+good = '''
+test('shows the order', async ({ page }) => {
+  await expect(page.getByRole('heading')).toHaveText('Order 7')
+})
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+bad = '''
+expect(() => parseOrder('')).toThrow()
+'''
+good = '''
+expect(() => parseOrder('')).toThrow(OrderError)
+'''
+
+[[not-applicable]]
+id = "overcoupled-test"
+reason = "Playwright Test has no doubles that count calls. A route handler that counts requests is test code, which a reviewer judges."
+
+# Playwright locators search the page for an element by its text, label, placeholder, alternative text, or title, so
+# `fragile-test` does not read a text in their arguments as a test input.
+[queries]
+calls = ['getBy(?:Text|Label|Placeholder|AltText|Title)']
+
+[diff]
+assertions = ['\bexpect\s*[(.]']
+skips = ['\btest(?:\.describe)?\.(?:skip|fixme|fail)\s*\(']

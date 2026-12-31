@@ -18,11 +18,6 @@ code-slop-comments:
     active: true
   PrivateKDoc:
     active: true
-  OpenApiTextLength:
-    active: true
-    maxSummaryLength: 60
-    maxDescriptionLength: 120
-    maxLongDescriptionLength: 360
 style:
   active: true
   # ADR-023 a rule that matches an inspection of Qodana, needs no type resolution, and is inactive by default
@@ -32,6 +27,20 @@ style:
   MaxLineLength:
     active: true
     excludeRawStrings: false
+  # ADR-031 code-slop leaves a search of the console text and a retried test to detekt
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'org.springframework.boot.test.system.CapturedOutput'
+        reason: 'Check the log events with a ListAppender. The console text also holds the lines of other loggers.'
+      - value: 'org.springframework.boot.test.system.OutputCapture'
+        reason: 'Check the log events with a ListAppender. The console text also holds the lines of other loggers.'
+      - value: 'org.springframework.boot.test.system.OutputCaptureExtension'
+        reason: 'Check the log events with a ListAppender. The console text also holds the lines of other loggers.'
+      - value: 'org.springframework.boot.test.system.OutputCaptureRule'
+        reason: 'Check the log events with a ListAppender. The console text also holds the lines of other loggers.'
+      - value: 'org.junitpioneer.jupiter.RetryingTest'
+        reason: 'Fix the cause of the flaky test instead of a retry, which hides it.'
   ForbiddenComment:
     active: true
     comments:

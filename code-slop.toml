@@ -1,0 +1,35 @@
+# The configuration of code-slop (doc/adr/013-limits-for-text.md, doc/adr/031-tools-for-the-checks-of-text.md).
+# install-vendored-copy writes the rules, the wrapper script, and the Vale styles to plugin-dir and the skills to
+# skills-dir, .claude/skills/ for Claude Code and .agents/skills/ for Codex and pi.
+[install]
+plugin-dir = ".claude/code-slop"
+skills-dir = [".claude/skills", ".agents/skills"]
+skills = [
+  "review-tests",
+  "review-tests-diff",
+  "review-comments",
+  "review-comments-diff",
+  "review-repo",
+  "review-diff",
+  "review-rework",
+]
+
+# The template is doc/adr/template.md (doc/adr/016-structure-of-an-adr.md).
+[rules.architecture-decision-record]
+min-options = 2
+max-options = 5
+
+# detekt checks the comments of the Kotlin files in gradle build, so the hook does not check them.
+[hook]
+comments = false
+
+# The tests of the models stay outside the scanner (doc/adr/012-models-checked-against-the-code.md).
+[tests]
+exclude = [
+  { path = "models/**", reason = "The models read the code by reflection and abstract the numbers by design." },
+]
+
+# The sheets allow only the comments '// ADR-NNN <text>' and '// External: <link> <reason>' in Kotlin, so a suppression
+# comment of code-slop is one of these comments, as in '// ADR-024 code-slop: allow neverfail-test <reason>'.
+[suppressions]
+after = ['ADR-\d{3} ', 'External: https?://\S+ ']

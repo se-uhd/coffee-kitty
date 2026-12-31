@@ -1,0 +1,42 @@
+# The comment rules for TypeScript and JavaScript. A doc comment starts with /** and is not /**/.
+title = "Comments in TypeScript and JavaScript"
+kind = "comments"
+doc-markers = ["/**"]
+# The directives of TypeScript, ESLint, Prettier, Biome, Istanbul, c8, Vitest, Deno, TSLint, JSX, Flow, Vite, webpack,
+# and source maps, and the ESLint and JSHint directives that only a block comment can hold.
+directives = [
+  '^/[/*]+\s?(?:@ts-|<reference |eslint\b|prettier-|#region|#endregion|biome-ignore\b|istanbul ignore\b|c8 ignore\b)',
+  '^/[/*]+\s?(?:v8 ignore\b|deno-(?:lint|fmt)-ignore|tslint:|@jsx|@flow\b|@vite-ignore|webpack[A-Z]\w*:)',
+  '^/\*\s*(?:global|globals|exported|jshint|jslint)\s', '^///\s?<reference ', '^//[#@] source(?:Mapping)?URL=',
+]
+
+# npm decides the lock file part of unpinned-dependency of rules/review.toml.
+[[reference]]
+id = "npm-ci"
+citation = "npm Docs, npm ci, Description."
+url = "https://docs.npmjs.com/cli/v11/commands/npm-ci"
+quote = "If dependencies in the package lock do not match those in package.json, npm ci will exit with an error, instead of updating the package lock."
+
+[[native]]
+tool = "npm"
+configured = [
+  { file = ".github/workflows/*", contains = '\bnpm ci\b' },
+  { file = "Makefile", contains = '\bnpm ci\b' },
+  { file = "mise.toml", contains = '\bnpm ci\b' },
+  { file = "*.sh", contains = '\bnpm ci\b' },
+]
+rules = ["npm ci, which fails when package-lock.json is missing or does not match package.json"]
+covers = ["unpinned-dependency"]
+references = ["npm-ci"]
+
+[[convention]]
+check = "comment-is-a-reference"
+tool = "check-comments"
+bad = "// Keep the closing line.\nlines.push(closing);"
+good = "// ADR-009 the closing line stays\nlines.push(closing);"
+
+[[convention]]
+check = "short-doc-comment"
+tool = "check-comments"
+bad = "/**\n * Sends.\n * It sends.\n * It sends again.\n * It retries.\n * It logs.\n * It returns.\n */"
+good = "/** Sends the mail and returns its id. */"

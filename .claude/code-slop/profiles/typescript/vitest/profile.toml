@@ -1,0 +1,100 @@
+title = "Vitest"
+markers = ["from\\s+[\"']vitest[\"']", "\\bvi\\."]
+header = "import { expect, test, vi } from 'vitest'"
+
+[[build]]
+file = "package.json"
+contains = '"vitest"'
+
+[[native]]
+tool = "@vitest/eslint-plugin"
+configured = [{ file = "package.json", contains = '"@vitest/eslint-plugin"' }]
+rules = [
+  "vitest/no-focused-tests",
+  "vitest/valid-expect",
+  "vitest/no-restricted-matchers with toBeDefined and toBeTruthy",
+  "vitest/no-large-snapshots",
+]
+covers = ["neverfail-test", "fragile-test"]
+
+[[native]]
+tool = "typescript-eslint"
+configured = [{ file = "package.json", contains = '"(?:typescript-eslint|@typescript-eslint/eslint-plugin)"' }]
+rules = ["no-floating-promises with ignoreVoid: false", "no-misused-promises"]
+covers = ["neverfail-test"]
+
+[[rule]]
+id = "neverfail-test"
+variation = "A check that is skipped or ignored"
+bad = '''
+it.skip('adds the prices', () => {})
+xit('rounds the total', () => {})
+'''
+good = '''
+it('adds the prices', () => {
+  expect(total([1, 2])).toBe(3)
+})
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+bad = '''
+expect(() => order(-1)).toThrow()
+'''
+good = '''
+expect(() => order(-1)).toThrow(InvalidQuantityError)
+expect(() => order(1)).not.toThrow()
+'''
+
+[[rule]]
+id = "overcoupled-test"
+bad = '''
+expect(save).toHaveBeenCalledTimes(2)
+'''
+good = '''
+expect(store.orders()).toEqual([order])
+expect(remove).toHaveBeenCalledTimes(0)
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+expect(true).toBe(true)
+expect(total).toEqual(total)
+'''
+good = '''
+expect(total([1, 2])).toBe(3)
+'''
+
+[[rule]]
+id = "flaky-test"
+variation = "A retry that hides a flaky test"
+bad = '''
+test('adds the prices', { retry: 3 }, () => {
+  expect(total([100, 200])).toBe(300)
+})
+'''
+good = '''
+test('adds the prices', () => {
+  expect(total([100, 200])).toBe(300)
+})
+'''
+
+# Testing Library queries search for an element by its text, and the DOM method `querySelector` by a selector, such as
+# one that names its label. The jest-dom matcher passes when the query finds the element. With `.not` before the
+# matcher, `fragile-test` reads the check as a check of absence.
+[queries]
+calls = ['(?:query|get|find)(?:All)?By(?:Text|LabelText|PlaceholderText|DisplayValue|AltText|Title)', 'querySelector(?:All)?']
+present = ["toBeInTheDocument"]
+
+[diff]
+assertions = ['\bexpect\w*\s*[(.]', '\bassert\w*\s*[(.]']
+skips = ['\b(?:it|test|describe|suite|bench)\.(?:skip\w*|runIf)\s*\(', '\b(?:ctx|context)\.skip\s*\(']
+build-files = ["vitest.config.*", "vite.config.*"]
+
+# The coverage minimums of Vitest in a script that calls it
+[[diff.thresholds]]
+files = ["package.json"]
+keys = ['scripts\..*--coverage\.thresholds\..*']

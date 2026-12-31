@@ -1,0 +1,142 @@
+title = "The Node.js runtime"
+names = ["Node.js", "Node"]
+
+[[rule]]
+id = "fixed-wait"
+bad = '''
+await new Promise((resolve) => setTimeout(resolve, 500))
+for (let i = 0; i < 3; i++) {
+  await new Promise((resolve) => setTimeout(resolve, 1000))
+}
+setTimeout(() => server.close(), 100)
+'''
+good = '''
+await events.once(server, 'listening')
+await Promise.race([events.once(child, 'exit'), new Promise((resolve) => setTimeout(resolve, 15000))])
+for (let tries = 0; !ready() && tries < 100; tries++) {
+  await new Promise((resolve) => setTimeout(resolve, 10))
+}
+await new Promise((resolve) => setTimeout(resolve, 0))
+const tick = () => new Promise<void>((resolve) => setTimeout(resolve))
+'''
+
+[[rule]]
+id = "flaky-test"
+variation = "An uncontrolled wall clock, time zone, or locale"
+bad = '''
+const order = { createdAt: Date.now() }
+'''
+good = '''
+const order = { createdAt: Date.parse('2026-11-27T10:00:00Z') }
+const end = Date.now() + 5_000
+while (!order.paid) {
+  if (Date.now() > end) throw new Error('The order is still unpaid.')
+  await new Promise((resolve) => setTimeout(resolve, 10))
+}
+'''
+
+[[rule]]
+id = "fragile-test"
+variation = "A double that reads arguments by position"
+bad = '''
+const output = args[3]
+const [command, ...rest] = args.slice(4)
+'''
+good = '''
+const output = parseArgs(args).output
+'''
+
+[[rule]]
+id = "production-logic-in-test"
+bad = '''
+writeFileSync(golden, render(order))
+'''
+good = '''
+assert.equal(render(order), readFileSync(golden, 'utf8'))
+writeFileSync(join(tmp, 'order.txt'), render(order))
+'''
+
+[[rule]]
+id = "fragile-test"
+variation = "The test repeats a text that the production code spells out"
+bad = '''
+assert.equal(error.message, 'An order needs at least one item')
+'''
+good = '''
+assert.equal(error.code, 'EMPTY_ORDER')
+'''
+production-path = "src/order.ts"
+production = '''
+throw new OrderError('EMPTY_ORDER', 'An order needs at least one item')
+'''
+
+[[rule]]
+id = "production-logic-in-test"
+bad = '''
+import { MAX_TITLE } from './src/order.ts'
+assert.equal(title('x'.repeat(MAX_TITLE + 1)), undefined)
+'''
+good = '''
+import { title } from './src/order.ts'
+assert.equal(title('x'.repeat(81)), undefined)
+'''
+production-path = "src/order.ts"
+production = '''
+export const MAX_TITLE = 80
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "The test checks only its own setup or its own double"
+bad = '''
+import type { Host } from './src/host.ts'
+class FakeHost implements Host {
+  compact = (_instructions: string, done: () => void) => { this.compactions.push(done) }
+}
+'''
+good = '''
+import type { Host } from './src/host.ts'
+class FakeHost implements Host {
+  compact = (instructions: string, done: () => void) => { this.compactions.push({ instructions, done }) }
+}
+'''
+production-path = "src/host.ts"
+production = '''
+export interface Host { compact(instructions: string, done: () => void): void }
+'''
+
+[[not-applicable]]
+id = "sensitive-equality"
+reason = "A test compares an error by its class, and a reviewer judges a comparison of the string form of an object."
+
+[[rule]]
+id = "testing-implementation-details"
+variation = "The test reaches into internals"
+bad = '''
+await (runtime as unknown as { control(c: { action: string }): Promise<void> }).control({ action: 'status' })
+'''
+good = '''
+await runtime.handle({ action: 'status' })
+'''
+
+[[not-applicable]]
+id = "testing-implementation-details"
+variation = "The test searches the source text where it could test the behavior"
+reason = "Tests rarely read the source text, and a reviewer judges a test that does."
+
+[diff]
+assertions = ['\bassert(?:\.\w+)*\s*\(']
+
+# The coverage minimums of nyc and c8
+[[diff.thresholds]]
+files = ["package.json", ".nycrc*", ".c8rc*"]
+keys = ['(?:(?:nyc|c8)\.)?(?:lines|branches|functions|statements)']
+
+[[diff.thresholds]]
+files = ["nyc.config.*"]
+keys = ['(?:.*\.)?(?:lines|branches|functions|statements)']
+
+# The mutation score below which StrykerJS fails. Its other two thresholds only set the color of the score in a report
+[[diff.thresholds]]
+files = ["stryker.config.*", "stryker.conf.*", ".stryker.config.*", ".stryker.conf.*"]
+keys = ['(?:.*\.)?thresholds\.break']

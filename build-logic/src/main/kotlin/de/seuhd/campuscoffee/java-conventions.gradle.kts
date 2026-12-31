@@ -49,6 +49,8 @@ dependencies {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // ADR-031 a test that JUnit does not run, such as a private function, fails the run
+    systemProperty("junit.platform.discovery.issue.severity.critical", "INFO")
     testLogging {
         // ADR-014 the assertion and a stack trace that IntelliJ IDEA links
         exceptionFormat = TestExceptionFormat.FULL

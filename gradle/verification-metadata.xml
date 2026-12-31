@@ -4,23 +4,23 @@
       <verify-metadata>false</verify-metadata>
       <verify-signatures>false</verify-signatures>
       <trusted-artifacts>
-         <trust group="^(?!de[.]seuhd[.]codeslop$).*$" regex="true" reason="ADR-012 Gradle checks only the checksums of the jars of code-slop, the dependencies that come from a GitHub release rather than from Maven Central"/>
+         <trust group="^(?!de[.]seuhd[.](codeslop|modeldiagramreview)$).*$" regex="true" reason="ADR-012 Gradle checks only the checksums of the jars of code-slop and model-diagram-review, the dependencies that come from a GitHub release rather than from Maven Central"/>
       </trusted-artifacts>
    </configuration>
    <components>
-      <component group="de.seuhd.codeslop" name="code-slop-cli" version="2026-12_rev5">
-         <artifact name="code-slop-cli-2026-12_rev5.jar">
-            <sha256 value="909ef5272710a4d507bb1f1500c1282441d4ae46e14a42e454951c649ff9da6d" origin="the SHA-256 checksum of the release asset"/>
+      <component group="de.seuhd.codeslop" name="code-slop-cli" version="2026-12_rev9">
+         <artifact name="code-slop-cli-2026-12_rev9.jar">
+            <sha256 value="294213cbc79b1bb72be8ed32150df2fa5c53e4d0db9917a2190634b58dc23e2e" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
-      <component group="de.seuhd.codeslop" name="code-slop-detekt" version="2026-12_rev5">
-         <artifact name="code-slop-detekt-2026-12_rev5.jar">
-            <sha256 value="89dd23bf23162cfc6a380b97a37efea9bfd86c495fce39a2c400077cf27105e5" origin="the SHA-256 checksum of the release asset"/>
+      <component group="de.seuhd.codeslop" name="code-slop-detekt" version="2026-12_rev9">
+         <artifact name="code-slop-detekt-2026-12_rev9.jar">
+            <sha256 value="2b445a63fd8946be056ad15c5c2f0cdfe3d7f581dddbabae9b76d707ee705f5e" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
-      <component group="de.seuhd.codeslop" name="code-slop-models" version="2026-12_rev5">
-         <artifact name="code-slop-models-2026-12_rev5.jar">
-            <sha256 value="6e28dcf52bf15745b24d63b583435dd71e92fdea2bddfd58d330ec8a9541fac6" origin="the SHA-256 checksum of the release asset"/>
+      <component group="de.seuhd.modeldiagramreview" name="model-diagram-review" version="2026-12">
+         <artifact name="model-diagram-review-2026-12.jar">
+            <sha256 value="ad020438b8cbb0b93474278cf44b8933f9acfac0a63aca3b5444651b8b331f1e" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
    </components>

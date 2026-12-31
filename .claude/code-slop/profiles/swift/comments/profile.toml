@@ -1,0 +1,12 @@
+# The comment rules for Swift. A doc comment starts with /** or ///.
+title = "Comments in Swift"
+kind = "comments"
+doc-markers = ["/**", "///"]
+# The directives of SwiftLint, SwiftFormat, swift-format, Periphery, and Sourcery, and the MARK comments of Xcode.
+directives = ['^/[/*]\s?(?:swiftlint:|swiftformat:|swift-format-ignore\b|periphery:ignore\b|sourcery:|MARK:)']
+
+[[convention]]
+check = "comment-is-a-reference"
+tool = "check-comments"
+bad = "// Wait for the window.\nwait()"
+good = "// External: https://example.org/issue The window opens late.\nwait()"

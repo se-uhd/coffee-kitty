@@ -1,0 +1,560 @@
+# The rule set of test smells: tests that cannot fail when the behavior breaks, tests that fail when only the
+# implementation changes, and flaky tests. Each rule ID is a term that a source uses for the test smell (ADR 018). A
+# rule does not contain the name of a language, a framework, or a tool. The profiles under profiles/ show each rule in
+# a framework, and the table of this rule set in docs/catalog/rules.md is generated from both.
+#
+# Each [[rule.variation]] of a rule is one way of breaking its principle. A variation has an id only where a source
+# names it, and the findings of any other variation report the rule ID of its rule. detection: "deterministic" (the
+# command `scan-tests` decides), "heuristic" (`scan-tests` reports warnings for a review, or counts them against the
+# baseline when baseline is true), or "judgment" (only a review reports the findings). The field detection-reason holds
+# what keeps `scan-tests` from deciding a variation, or from reporting its warnings. Every rule ID accepts the
+# suppression comment "code-slop: allow <rule ID> <reason>", and the field `exemption` holds a stricter form. The
+# rule set has no rule categories, because one reviewer applies all of it (ADR 019). The field `evidence` of a rule
+# holds what a review shows to support a finding of the rule or of one of its variations.
+# The field `default` holds `on` for a rule that applies in each repository unless `[rules]` turns it off with a
+# reason, and `off` for a convention that a repository turns on in `[rules]` (ADR 021). A variation switches with its
+# rule, and the field `judgment` of a deterministic variation holds the forms that only a review decides (ADR 018).
+
+[[rule]]
+id = "neverfail-test"
+title = "Make the neverfail test fail when the behavior breaks"
+detection = "judgment"
+default = "on"
+principle = """
+The test does not fail when the behavior that its name states breaks. An assertion is missing or weak, or it \
+compares a value that never passed through the system under test. A check does not run or does not fail the run, or \
+the setup cannot produce the failing case.\
+"""
+rationale = """
+The test passes whatever the code does and counts toward coverage as if it checked the behavior. A \
+defect passes the build.\
+"""
+fix = """
+Make the test fail when the behavior breaks, and check that it does with a change that breaks the behavior, \
+such as a mutant. The fix of each variation names the change.\
+"""
+evidence = """
+A change to the production code, such as a deleted line or a different constant, that breaks the behavior that the \
+test names while the test still passes. For a test or an assertion that does not run, the lines that keep it from \
+running, such as a skip, a missing annotation, an assertion that nobody awaits, or a callback that never runs.\
+"""
+references = ["xunit-production-bugs"]
+
+[[rule.variation]]
+title = "A missing or weak assertion"
+detection = "deterministic"
+principle = """
+The test has no assertion, or only an assertion that cannot fail: one that the types already guarantee, one that \
+compares a literal or a value with itself, or one in a loop over a collection that can be empty. The test builds an \
+assertion and never calls the check that ends it, a branch of the test only writes a log line where it should fail, \
+or the test runs code without checking its result. A weak assertion checks only that a value is present, not empty, \
+or in a range, although the exact value is known.\
+"""
+rationale = """
+Such a test passes whatever the code does, and it counts toward coverage as if it checked something. A review \
+deleted the code that a test with only a log line names, and the package still passed. Mutation testing shows that a \
+test that does not check its result kills no mutant, and a wrong value passes a weak assertion.\
+"""
+fix = """
+Assert the result of the system under test against an independent value, and assert the exact value where it is \
+known. Before a loop with assertions, assert that the collection is not empty. Add the check that ends a built \
+assertion, such as an equality. Turn a log line into a failure, or delete the test when it is a probe that documents \
+behavior.\
+"""
+judgment = """
+Whether the exact value of a weak assertion is known, which the detectors report as a warning, and whether a test \
+that runs code checks its result in a helper.\
+"""
+references = ["testsmells", "sonar-incomplete-assertions", "open-catalog-test-smells"]
+
+[[rule.variation]]
+id = "production-logic-in-test"
+title = "The expected value comes from the system under test"
+detection = "deterministic"
+principle = """
+The test takes its expected value from the system under test or from a copy of its logic. It computes the value with \
+the system under test, with conditions or loops of its own, or with a copy of a production function or of a sequence \
+of production steps. It builds a boundary value from the constant that the production check uses, such as the \
+maximum length plus one, or it writes its golden file or snapshot when the output differs instead of failing.\
+"""
+rationale = """
+A bug in the logic appears on both sides of the comparison and passes the test. A review changed three constants of \
+production checks, and every test still passed, and mutation testing misses the case when the constant is inlined \
+or is an argument of an annotation. Tests that run a copy still pass after a step is deleted from the production \
+code, and a test that rewrites its expected output passes every change to the output.\
+"""
+fix = """
+Write the expected value and each boundary as a literal that a person derived from the requirement, in straight-line \
+code, and run the production code through its public interface instead of a copy. Write the expected output \
+only through an explicit command that a person runs. Keep a reference to the constant only where the test checks \
+that the constant is the single source, such as a test that a published definition contains the constant.\
+"""
+judgment = """
+Whether the function that computes an expected value is the system under test, and whether a file that the test \
+writes is its own expected output, which the detectors report as warnings. Whether a test passes with a wrong value of \
+a limit constant that it reads, where a detector reports the read as a warning. Whether a harness runs a copy of a \
+production sequence, and whether the logic of a test computes its expected value.\
+"""
+references = ["xunit-conditional-test-logic", "swe-google-unit-testing", "testsmells"]
+
+[[rule.variation]]
+title = "The test checks only its own setup or its own double"
+detection = "deterministic"
+principle = """
+The value or the call that the test checks comes from the test itself, and the system under test is not on the path \
+to the assertion. The test asserts a value that it stubbed or constructed, verifies a call that it made itself or \
+that only the double received, or replaces the behavior under test with a mock or a spy. An integration \
+test replaces the component that it is named after with a mock, such as a mock of `OrderService` in \
+`OrderServiceIntegrationTest`. The name of an integration test, or of its superclass, ends in `IntegrationTest` or \
+`IT`. A test that assigns a timeout, a wait, or another setting of the unit under test never runs \
+the unit with the value that production uses. The setup can also miss the failing case: a scripted client never \
+sends a request twice, a double drops the arguments that a rule is about, or the test changes the state before the \
+code reaches the guard under test.\
+"""
+rationale = """
+The test passes whatever the system under test does, because it checks what the test itself set up. A review found \
+two tests that set the timeout and the poll wait of the unit under test, and both passed without the setting in the \
+production code. In another review, a test passed 30 of 30 runs with the guard under test deleted, and a rule such \
+as "never log the raw reply" cannot be tested through a double that drops the fields of a log call.\
+"""
+fix = """
+Trace the asserted value back to its source, and assert a value or a call that only the system under test can \
+produce, or delete the test. Test the real unit, and replace only its collaborators, such as a remote service \
+outside an integration. Test the default of the production code, or inject a clock or a configuration through the \
+public interface. Extend the fixture or the double so that it produces and records the failing case, and wait for an \
+observable event, such as the first request, before the test changes the state.\
+"""
+judgment = """
+A mock of another component that an integration needs, such as the repository of a data service, and a mock of the \
+integrated component in a test that only its folder, a tag, or a comment marks as an integration test. Whether a double \
+drops the data that a rule needs, which the detectors report as a warning, whether a program in a string of the test, \
+such as a filter for JSON, compares a value with itself, whether an asserted value comes only from the setup, and \
+whether a fixture or the timing of the test can produce the failing case.\
+"""
+references = ["fowler-mocks"]
+
+[[rule.variation]]
+title = "A check that is skipped or ignored"
+detection = "deterministic"
+principle = """
+A test or an assertion does not run, or its failure does not fail the run. The test is disabled or skips itself \
+without a reason, or under a condition that always holds in the pipeline, such as a missing container runtime. The \
+runner does not run a test whose form it rejects, such as a test function that returns a value, or it ignores the \
+status of a check in a place such as before a logical and. An assertion sits inside a condition on the result, in a \
+callback that may never run, or in a double whose failure the production code catches. The test catches every error \
+around the system under test, which also catches the failure of an assertion, or it loads its input with a request \
+and does not check the response status.\
+"""
+rationale = """
+The behavior that the check names goes untested, and the run still passes. In a review, an injected option passed \
+all deploy tests because the runner ignored the status of one check, and two tests of an API definition passed when \
+the definition was missing.\
+"""
+fix = """
+Fix the test or delete it, and give a justified skip its reason and an issue of the issue tracker. Give the test the \
+form that the runner requires, and put a check on a line of its own, in a form whose failure ends the test. Assert \
+the condition before the value, record a value in a callback or a double and assert it after the call, and catch \
+only the error that the code throws. Assert the status of every request whose response the test reads.\
+"""
+judgment = """
+Whether the runner runs each test, unless it fails on a test that it does not run, whether a condition reads a value \
+from the system under test, whether a callback runs, whether the production code catches the failure of an assertion \
+in a double, and whether a test checks the status of the request that loads its input. No detector reports these \
+forms yet.\
+"""
+references = ["testsmells", "xunit-conditional-test-logic"]
+
+[[rule.variation]]
+title = "An expected failure that is too broad"
+detection = "deterministic"
+principle = """
+The test expects any error or the most general error type, or the block that expects a failure holds several \
+statements, and an earlier one can throw the expected error.\
+"""
+rationale = """
+The test passes for the wrong failure, such as a missing dependency, or although the statement that it names never \
+failed.\
+"""
+fix = """
+Expect the exact error type, and assert its message or code where it is a contract. Move the setup out of the block, \
+so that only the statement under test is in it.\
+"""
+judgment = '''Whether an earlier statement of a block that expects a failure can throw the expected error.'''
+references = []
+
+[[rule.variation]]
+title = "A misleading name or subject"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this variation, because no detector reports warnings for it yet.'''
+principle = """
+The name of the test refers to one behavior and the assertion checks another, such as a name with "rejects" on a \
+test that asserts success. A test can also check behavior that the language or the framework guarantees, such as \
+the equality of a record type or the values of an enumeration.\
+"""
+rationale = """
+The reader trusts the name and misses the gap, and a test of the language or the framework costs time without \
+finding a bug of the project.\
+"""
+fix = """
+Rename the test, or assert the behavior in its name. Delete a test of the language or the framework, or test the \
+behavior of the project that uses the feature.\
+"""
+references = []
+
+[[rule]]
+id = "fragile-test"
+title = "Make the fragile test fail only when the behavior that it names breaks"
+detection = "judgment"
+default = "on"
+principle = """
+The test fails when the code changes in a way that keeps the behavior that the test names. An assertion checks more \
+than a contract defines, such as wording, a format, an order, a string form, a generated identifier, a log line, a \
+snapshot, or the calls on a test double where the outcome is observable. The test drives or observes the system \
+under test past the interface of its level, through reflection, widened visibility, a search of the source text, a \
+hook that exists only for tests, or a back door. A unit test uses the public interface of the unit, and a system test \
+the interface of a client.\
+"""
+rationale = """
+Each such failure costs a change of the test, and a reader cannot tell a failure that matters from one that does \
+not. A test that goes past the interface also passes a defect in the interface.\
+"""
+fix = """
+Assert what the contract defines, such as a value, an error code, or the state after the call, and leave the \
+wording and the structure to a review. Drive and observe the system under test through the interface of the level \
+of the test.\
+"""
+evidence = """
+A change that keeps the behavior that the test names but makes the test fail. Examples are a refactoring of the \
+internals that the test reads, a different order of calls with the same outcome, a new wording of a text that no \
+requirement specifies, and different timing. For a system test, the line with the action or the check that goes \
+through a back door, and the interface that the test names instead.\
+"""
+references = ["xunit-fragile-test", "open-catalog-test-smells", "testing-library-implementation-details"]
+
+[[rule.variation]]
+title = "The test repeats a text that the production code spells out"
+detection = "heuristic"
+baseline = true
+principle = '''An assertion compares a text of several words that the production code also spells out, such as a message.'''
+rationale = '''A new wording fails the test, because the test holds a second copy of the text, and a contract text then has two sources. Reviews counted 94 such assertions in one repository and 201 test lines in another.'''
+fix = '''Assert what the text means, such as an error code. A test may spell out a contract text that a document defines, with a suppression comment that names the document.'''
+exemption = '''code-slop: allow fragile-test <the document that defines the text>'''
+references = []
+
+[[rule.variation]]
+title = "The test compares incidental prose"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this variation. Whether a document defines a text needs a reader, and the assertion shows the text.'''
+principle = '''An assertion compares a sentence that no document defines.'''
+rationale = '''A rewording breaks the test while the behavior stays the same.'''
+fix = '''Assert the part that the behavior defines, such as a value or an identifier, and leave the wording to a review.'''
+references = []
+
+[[rule.variation]]
+id = "sensitive-equality"
+title = "Sensitive equality"
+detection = "deterministic"
+principle = """
+The test compares the string form of an object, or it compares a sentinel error by its message while callers compare \
+its identity.\
+"""
+rationale = """
+A change of the string form fails the test while the values stay the same. Wrapping an error so that its identity is \
+lost keeps the message and passes the test.\
+"""
+fix = '''Compare the values, and compare the identity of an error.'''
+judgment = """
+Whether a comparison of the string form of an object is sensitive. When a test checks a rendering, the string form \
+is the contract.\
+"""
+references = ["xunit-fragile-test", "testsmells"]
+
+[[rule.variation]]
+id = "overcoupled-test"
+title = "The test checks calls, call counts, or call order where the outcome is observable"
+detection = "heuristic"
+baseline = true
+principle = '''The test verifies the number or the order of calls on a double while the outcome is observable. A check that a call did not happen checks an outcome. A check for exactly one call can show that a repeated or concurrent action, such as a second click, causes no second call, or it only verifies that the call happened. The check itself does not show which of the two it is, so no check of these kinds is a finding.'''
+rationale = '''A refactoring that keeps the behavior, such as batching the calls, fails the test. Whether the outcome is observable needs judgment. A repository therefore keeps the findings in its baseline or only reports them, and a suppression comment marks an interaction that is itself the requirement.'''
+fix = '''Assert the outcome. Keep the verification where the interaction is the requirement, such as a message that must be sent once or a lock order that an architecture decision record requires, and give that reason in the suppression comment.'''
+references = ["xunit-fragile-test", "fowler-mocks", "swe-google-test-doubles"]
+
+[[rule.variation]]
+title = "The test checks the structure of an output that is not a contract"
+detection = "judgment"
+principle = '''The test checks the order of fields, the text of a query, the format of a log line, style classes, or the number of queries, where no contract defines them.'''
+rationale = '''A change of the format fails the test while the behavior stays the same.'''
+fix = '''Parse the output and assert its content, and select elements by their role or label.'''
+references = []
+
+[[rule.variation]]
+title = "The test checks an internal identifier of a generated artifact"
+detection = "judgment"
+principle = '''An assertion names an identifier of a generated artifact that never appears in the rendered output.'''
+rationale = '''Renaming the identifier keeps the output and fails the test.'''
+fix = '''Assert what the rendered output shows.'''
+references = []
+
+[[rule.variation]]
+title = "An assertion on log output that is not a requirement"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this rule, because no detector reports warnings for it yet.'''
+principle = '''The test asserts a log line that is not part of any requirement.'''
+rationale = '''A change to the logging fails the test while the behavior stays the same. A test of an audit log is not a finding of this rule, because the audit log is a requirement.'''
+fix = '''Assert the behavior, and leave the log to a review.'''
+references = []
+
+[[rule.variation]]
+title = "A double where a real value or a fake fits"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this rule, because no detector reports warnings for it yet.'''
+principle = '''The test mocks a value type, or a type that the project does not own, where a real value, a fake, or a container would test the real contract.'''
+rationale = '''The double encodes an assumption about the contract that nobody checks.'''
+fix = '''Use the real value, a fake that the project maintains, or the real dependency in a container.'''
+references = ["swe-google-test-doubles"]
+
+[[rule.variation]]
+title = "A double that reads arguments by position"
+detection = "heuristic"
+principle = '''A fake reads the arguments of a command by their position.'''
+rationale = '''Reordering the flags fails many tests while the behavior stays the same.'''
+fix = '''Parse the arguments by name in a shared fake.'''
+references = []
+
+[[rule.variation]]
+title = "The test proves that nothing changed only by a missing log line"
+detection = "heuristic"
+principle = '''The test proves that nothing changed by the absence of a word in the log.'''
+rationale = '''A rewording of the log passes the test while the state changes.'''
+fix = '''Assert the state.'''
+references = []
+
+[[rule.variation]]
+id = "change-detector-test"
+title = "A change detector"
+detection = "judgment"
+principle = '''The test asserts that a constant equals the literal in its definition, and it does not check any behavior that uses the constant.'''
+rationale = '''The test fails on every intended change and never on a bug.'''
+fix = '''Test the behavior that depends on the constant, or delete the test.'''
+references = ["google-change-detector-tests"]
+
+[[rule.variation]]
+id = "testing-implementation-details"
+title = "The test reaches into internals"
+detection = "deterministic"
+principle = '''The test reads or writes internals through reflection, widened visibility, or hooks that exist only for tests.'''
+rationale = '''A refactoring of the internals fails the test while the behavior stays the same.'''
+fix = '''Test through the public interface.'''
+references = ["testing-library-implementation-details", "swe-google-unit-testing"]
+
+[[rule.variation]]
+id = "testing-implementation-details"
+title = "The test searches the source text where it could test the behavior"
+detection = "deterministic"
+principle = '''The test reads the production source text and searches it for a string.'''
+rationale = '''A refactoring that keeps the behavior fails the test. Deliberate rule checks over the source, such as architecture tests, are not findings of this rule.'''
+fix = '''Test the behavior, or turn the search into a declared rule check with its own architecture decision record.'''
+references = ["testing-library-implementation-details", "swe-google-unit-testing"]
+
+[[rule.variation]]
+id = "test-logic-in-production"
+title = "Production code that exists only for tests"
+detection = "judgment"
+detection-reason = '''The findings are in the production code, which the command `scan-tests` does not read.'''
+principle = '''The production code has a flag, a hook, or a member that only the tests use.'''
+rationale = '''The tests check a path that production never takes.'''
+fix = '''Inject the dependency through the public interface instead.'''
+references = ["xunit-test-logic-in-production"]
+
+[[rule.variation]]
+id = "back-door-manipulation"
+title = "A system test checks a result through a back door"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this variation. Whether a request could show the result, and whether the reason for a gray-box test holds, needs a reader.'''
+principle = """
+A system test checks a value that it reads from a component of the application or from a store, such as a \
+database, instead of through the client interface. A component is a domain or data port, or another production \
+component that the framework injects. A system test is in a folder `system` or `systemtest`, or its name ends in \
+`SystemTest` or `SystemTests` after the name of a production class. A test without another level that starts the \
+application on a port and sends requests is also a system test. A call that only prepares the state, such as \
+loading seed data, is not a check, and neither is a wait for a state.\
+"""
+rationale = """
+A bug in the interface, such as a wrong response mapping, passes the test, because the back door reads the state \
+that the code wrote. A change to the internals fails the test while the behavior stays the same.\
+"""
+fix = """
+Read the result with a request, as a client does. Keep the back door only where no request can show the result, and \
+give the reason with the word gray-box in the doc comment of the test.\
+"""
+exemption = """
+A doc comment on the test or its class with the word gray-box and a reason before or after it. Examples of a reason \
+are a fault that a spy injects, a state or a race that no request can produce, and startup code without an \
+interface. A comment that only names the back door, such as the component or the database, does not declare a \
+gray-box test.\
+"""
+references = ["xunit-back-door-manipulation"]
+
+[[rule.variation]]
+id = "back-door-manipulation"
+title = "A system test runs its action through a back door"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this variation. Which call is the action, and whether a request could run it, needs a reader.'''
+principle = """
+A system test performs its action under test by calling a component of the application instead of sending a \
+request, such as a scenario step that calls a domain service. A component call before the action only prepares the \
+state and is not a finding.\
+"""
+rationale = '''The test skips the interface and passes with a bug in the mapping, the validation, or the access rules of the endpoint.'''
+fix = """
+Send the request that a client sends. Keep the call only where no request can run the action, and give the reason \
+with the word gray-box in the doc comment of the test.\
+"""
+exemption = """
+A doc comment on the test or its class with the word gray-box and a reason before or after it, such as startup code \
+without an interface.\
+"""
+references = ["xunit-back-door-manipulation"]
+
+[[rule]]
+id = "flaky-test"
+title = "Make the flaky test deterministic"
+detection = "judgment"
+default = "on"
+principle = """
+The test passes and fails on the same code. It sleeps instead of waiting for an event. It depends on the clock, \
+the time zone, the locale, a random seed, the order of the tests, shared state, or a resource outside the repository.\
+"""
+rationale = """
+A failure of a flaky test does not show whether the code is wrong. Its failures stop counting, and a \
+failure that shows a defect goes unnoticed.\
+"""
+fix = """
+Wait for an event instead of sleeping, and control the clock, the time zone, the locale, and the seed. Give each \
+test its own state, and move each resource into the repository or into a container that the test starts.\
+"""
+evidence = """
+The source of nondeterminism in the test or its setup, such as the wall clock, a seed, the test order, shared \
+state, or an external resource. The finding also gives a condition under which the test fails although the code is \
+correct.\
+"""
+references = ["luo-flaky-tests"]
+
+[[rule.variation]]
+id = "fixed-wait"
+title = "A fixed wait"
+detection = "deterministic"
+principle = """
+The test sleeps for a fixed time instead of waiting for an event or controlling the clock, also to show that \
+something does not happen or to let a state settle.\
+"""
+rationale = """
+The test is slow when the time is long and flaky when it is short: a slower machine fails the test, and a faster one \
+wastes the time.\
+"""
+fix = """
+Wait for the event with a deadline, or inject a clock that the test advances. Prove an absence with a later event.\
+"""
+references = ["sonar-fixed-waits", "testsmells"]
+
+[[rule.variation]]
+title = "A retry that hides a flaky test"
+detection = "deterministic"
+principle = '''The runner retries a failed test, and the run passes when a retry passes.'''
+rationale = '''A flaky test stays flaky and green.'''
+fix = '''Remove the retry, or fail the run on a test that passed only on a retry, and fix the cause of the flakiness.'''
+references = []
+
+[[rule.variation]]
+title = "An uncontrolled wall clock, time zone, or locale"
+detection = "heuristic"
+principle = '''An assertion depends on the current time, the time zone, or the locale of the machine.'''
+rationale = '''The test fails at midnight, in another time zone, or on another machine.'''
+fix = '''Inject a fixed clock, time zone, and locale.'''
+references = []
+
+[[rule.variation]]
+title = "Randomness without a seed"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this rule, because no detector reports warnings for it yet.'''
+principle = '''An assertion depends on random data without a fixed seed.'''
+rationale = '''The test fails on some runs and cannot be reproduced.'''
+fix = '''Fix the seed, and print it on a failure.'''
+references = []
+
+[[rule.variation]]
+id = "order-dependent-test"
+title = "Order dependence between tests"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this variation. Whether a test leaves state behind for a later one depends on the system under test, such as a timer that the test clears after resetting its double.'''
+principle = '''Tests share mutable state, depend on an order, or read data that an earlier test left behind.'''
+rationale = '''A test fails when it runs alone or in another order, and a failure of one test can fail a later test as well.'''
+fix = '''Give each test its own state, and reset shared resources before each test. A test double of the runtime can keep an object from an earlier test after its reset, such as a pending timer. Before the reset, stop the system under test so that it clears each timer, and name the call that stops it in the suppression comment. Alternatively, all tests in the file can share one double that the file resets only after its last test. Each test then has to clear its timers, because a pending timer from an earlier test can fire in a later test. Running each test in its own process also keeps the tests apart.'''
+exemption = '''code-slop: allow order-dependent-test <how each test ends its state before the next test>'''
+references = ["lam-idflakies"]
+
+[[rule.variation]]
+title = "An external resource"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this rule, because no detector reports warnings for it yet.'''
+principle = '''The test depends on the network, on files outside the repository, on the home directory, or on the environment.'''
+rationale = '''The test fails on another machine or without a network.'''
+fix = '''Move the resource into the repository, or into a container that the test starts.'''
+references = ["testsmells"]
+
+[[rule.variation]]
+title = "Parallel tests that share state"
+detection = "judgment"
+detection-reason = '''Only a review reports the findings of this rule, because no detector reports warnings for it yet.'''
+principle = '''Tests run in parallel and share mutable state.'''
+rationale = '''The tests fail at random.'''
+fix = '''Give each test its own state, or run the tests that share it one after another.'''
+references = []
+
+[[rule]]
+id = "untested-requirement"
+title = "Test the untested requirement"
+detection = "judgment"
+default = "on"
+principle = """
+Behavior that a change adds or documents has no test that fails without it, such as a documented status, a \
+derivation that stored data depends on, or a row of a data file.\
+"""
+rationale = """
+The behavior can break while every test passes.\
+"""
+fix = """
+Add a test that fails when the behavior is missing, and check that it fails without the lines that \
+implement the behavior.\
+"""
+evidence = """
+The behavior that no test checks, the lines of production code that implement it, and a change to these lines that \
+breaks the behavior while every test passes. For a documented status or a row of a data file, the document or the \
+row that states the behavior.\
+"""
+references = ["xunit-production-bugs"]
+
+[[rule.variation]]
+title = "A derivation that stored data depends on has no golden test"
+detection = "judgment"
+principle = '''A derivation that persisted data depends on, such as a stable identifier or a hash, has no test with a fixed expected value.'''
+rationale = '''Changing the derivation passes every test while the stored data breaks.'''
+fix = '''Add a test that pins the derived value for a fixed input.'''
+references = []
+
+[[rule.variation]]
+title = "A row of a data file has no test"
+detection = "judgment"
+detection-reason = '''The command `scan-tests` cannot determine which value identifies a row, or what a test of the row needs, such as a feed fixture. A rule that counted a row as tested when a test named one of its values reported 332 rows in six repositories, and all of them were false positives.'''
+principle = '''A row of a data file has no test that covers it, such as the row of a program with the option that prints its version. A stub or a fixture that copies the values of one row instead of reading the table hides such a row.'''
+rationale = '''A new or changed row passes every test while the code fails on it, such as a program with an option that the stub does not handle.'''
+fix = '''Make the stubs and the fixtures read the table, or add a test or a fixture for each row.'''
+references = []
+
+[[rule.variation]]
+title = "Documented statuses that no test exercises"
+detection = "judgment"
+principle = '''The statuses that the API definition documents for an endpoint differ from the statuses that the tests exercise.'''
+rationale = '''A documented status that no test exercises can be wrong, and an exercised status that is not documented surprises a client.'''
+fix = '''Keep each documented status in one place, such as a response annotation, and test each one.'''
+references = []

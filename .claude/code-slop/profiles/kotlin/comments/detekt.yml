@@ -1,0 +1,22 @@
+# The detekt configuration of the Kotlin comment profile (profile.toml next to this file). A repository merges it into
+# its own detekt.yml and loads code-slop-detekt with detektPlugins. The rule set code-slop-comments checks the comment
+# convention of the profile (ADR 006). The pattern of ForbiddenComment finds the markers of unfinished work. The
+# wording of a comment is left to the writing rules of ai-slop (ADR 020).
+code-slop-comments:
+  active: true
+  UndocumentedContract:
+    active: true
+  UndocumentedFunctionParameter:
+    active: true
+  KDocLength:
+    active: true
+  LineComment:
+    active: true
+  PrivateKDoc:
+    active: true
+style:
+  ForbiddenComment:
+    active: true
+    comments:
+      - value: 'TODO:|FIXME:|STOPSHIP:'
+        reason: 'Do the work in this change, or open an issue in the issue tracker.'

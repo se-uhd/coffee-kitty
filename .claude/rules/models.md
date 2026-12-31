@@ -1,5 +1,5 @@
 ---
-description: "the TLA+ and Alloy models, with `models/README.md` and `.claude/skills/statechart/SKILL.md`."
+description: "the TLA+ and Alloy models, with `models/README.md` and `.claude/skills/write-statecharts/SKILL.md`."
 paths:
   - "models/**"
   - "doc/statecharts/**"
@@ -8,16 +8,19 @@ paths:
 
 # Models
 
-`models/README.md` lists the TLA+ and Alloy models with their tests and diagrams. `.claude/skills/statechart/SKILL.md`
-describes how to write a TLA+ model, its statechart, and its replay test. ADR-012 records why the build checks the
-models against the code.
+`models/README.md` lists the TLA+ and Alloy models with their tests and diagrams.
+`.claude/skills/write-statecharts/SKILL.md` describes how to write a TLA+ model, its statechart, and its replay test.
+ADR-012 records why the build checks the models against the code.
 
 - The subproject `models` is not a module of the app. Its tests depend on `domain`, and no module depends on it.
-- The library `code-slop-models` of se-uhd/code-slop-skill runs TLC and the Alloy Analyzer and draws the diagrams.
-  Change that code in code-slop-skill, and update the version and the checksum of `http:code-slop-cli` in `mise.toml`
-  and the checksum in `gradle/verification-metadata.xml` together. Gradle reads the version from `mise.toml`. To test
-  a build of the library before its release, run `gradle :models:localRelease` in code-slop-skill and pass
-  `-PcodeSlopReleases=file:///path/to/code-slop-skill/models/build/release` to `gradle -Pmodels`.
+- The library `model-diagram-review` of se-uhd/model-diagram-review-skill runs TLC and the Alloy Analyzer and draws the
+  diagrams (ADR 031). Change that code in model-diagram-review-skill, and update the version in
+  `gradle/libs.versions.toml` and the checksum in `gradle/verification-metadata.xml` together. To test a build of the
+  library before its release, run `gradle copyReleaseJars` in model-diagram-review-skill and pass
+  `-PmodelDiagramReviewReleases=file:///path/to/model-diagram-review-skill/build/release` to `gradle -Pmodels`.
+- The skills `write-statecharts` and `write-domain-model` and the rules in `.model-diagram-review/` are copies of the
+  same release. After a change of the version, install them again with `scripts/install-skills.sh` of
+  model-diagram-review-skill.
 - The models are optional. Gradle includes the subproject only with `-Pmodels`, such as `gradle -Pmodels check`, and CI
   includes it only in se-uhd/coffee-kitty, so that students need no TLA+ or Alloy for an assignment.
 - Commit each diagram together with its model. `gradle -Pmodels :models:check` fails when a diagram differs from its

@@ -14,16 +14,16 @@ import de.seuhd.campuscoffee.domain.ports.api.CoffeeConsumptionService
 import de.seuhd.campuscoffee.domain.ports.data.CoffeeConsumptionDataService
 import de.seuhd.campuscoffee.domain.ports.data.CountCorrectionDataService
 import de.seuhd.campuscoffee.domain.tests.TestFixtures
-import de.seuhd.codeslop.models.statechart.CheckResult
-import de.seuhd.codeslop.models.statechart.ModelState
-import de.seuhd.codeslop.models.statechart.StateGraph
-import de.seuhd.codeslop.models.statechart.TlaValue
-import de.seuhd.codeslop.models.statechart.Tlc
-import de.seuhd.codeslop.models.statechart.int
-import de.seuhd.codeslop.models.statechart.items
-import de.seuhd.codeslop.models.statechart.javaCommand
-import de.seuhd.codeslop.models.statechart.string
-import de.seuhd.codeslop.models.statechart.tla2tools
+import de.seuhd.modeldiagramreview.statechart.CheckResult
+import de.seuhd.modeldiagramreview.statechart.ModelState
+import de.seuhd.modeldiagramreview.statechart.StateGraph
+import de.seuhd.modeldiagramreview.statechart.TlaValue
+import de.seuhd.modeldiagramreview.statechart.Tlc
+import de.seuhd.modeldiagramreview.statechart.int
+import de.seuhd.modeldiagramreview.statechart.items
+import de.seuhd.modeldiagramreview.statechart.javaCommand
+import de.seuhd.modeldiagramreview.statechart.string
+import de.seuhd.modeldiagramreview.statechart.tla2tools
 import jakarta.validation.Validation
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DynamicTest
@@ -51,7 +51,7 @@ import kotlin.random.Random
 
 /**
  * Replays the model `src/main/tla/Consumption.tla` on [CoffeeConsumptionServiceImpl], with the larger bound of
- * `ConsumptionReplay.cfg`, as the section Link the model to the code of `.claude/skills/statechart/SKILL.md` describes.
+ * `ConsumptionReplay.cfg`, as "Link the model to the code" in `.claude/skills/write-statecharts/SKILL.md` describes.
  * The test maps each stored coffee time to "recent" when its grace period is open and to "old" otherwise. The service
  * matches the model in a step when it refuses the call of a refusing action with the exception of that action,
  * returns the undo status of the model, and stores the count and coffee times of the state after the step.

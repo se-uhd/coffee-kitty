@@ -1,0 +1,18 @@
+# The comment rules for Python. A docstring is a string, not a comment, so the lexer skips it, and the rules for doc
+# comments do not apply to it.
+title = "Comments in Python"
+kind = "comments"
+doc-markers = []
+# The directives of Python, flake8, Ruff, Pylint, Black, isort, mypy, Pyright, Pyre, pytype, Bandit, coverage.py, and
+# the encoding line of PEP 263, also as a modeline of Vim.
+directives = [
+  '^#\s?(?:noqa\b|type:|pragma\b|nosec\b|pylint:|fmt: ?(?:off|on|skip)\b|isort: ?\w)',
+  '^#\s?(?:mypy:|pyright:|ruff:|pyre-|pytype:)',
+  '^#\s?(?:-\*-\s*)?(?:en)?coding[:=]', '^#\s?vim?:',
+]
+
+[[convention]]
+check = "comment-is-a-reference"
+tool = "check-comments"
+bad = "# Read the file.\ntext = open(path).read()"
+good = "# ADR-002 the export is UTF-8\ntext = open(path).read()"

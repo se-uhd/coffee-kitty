@@ -1,5 +1,9 @@
 package de.seuhd.campuscoffee.tests.system
 
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.classic.spi.ThrowableProxyUtil
+import ch.qos.logback.core.read.ListAppender
 import de.seuhd.campuscoffee.domain.model.persistedId
 import de.seuhd.campuscoffee.tests.SystemTestUtils.AUTHENTICATION_CHALLENGE
 import de.seuhd.campuscoffee.tests.UserJson
@@ -8,11 +12,9 @@ import de.seuhd.campuscoffee.tests.parseUtc
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
-import org.springframework.boot.test.system.CapturedOutput
-import org.springframework.boot.test.system.OutputCaptureExtension
+import org.slf4j.LoggerFactory
 import org.springframework.http.MediaType
 import java.nio.charset.StandardCharsets
 import java.time.LocalDateTime
@@ -144,14 +146,22 @@ class UserSystemTests : AbstractSystemTest() {
     }
 
     @Test
-    @ExtendWith(OutputCaptureExtension::class)
-    fun `creating a user logs neither a taken email address nor the login name of an unknown acting user`(
-        output: CapturedOutput
-    ) {
-        userRequests.create(newUser(emailAddress = "jane.doe@se.uni-heidelberg.de")).requireStatus(409)
-        userRequests.create(newUser(), actingUser = "nobody").requireStatus(401)
+    fun `creating a user logs neither a taken email address nor the login name of an unknown acting user`() {
+        val rootLogger = LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME) as Logger
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        rootLogger.addAppender(appender)
+        try {
+            userRequests.create(newUser(emailAddress = "jane.doe@se.uni-heidelberg.de")).requireStatus(409)
+            userRequests.create(newUser(), actingUser = "nobody").requireStatus(401)
+        } finally {
+            rootLogger.detachAppender(appender)
+        }
 
-        assertThat(output.all).doesNotContain("jane.doe@se.uni-heidelberg.de", "nobody")
+        assertThat(appender.list).isNotEmpty.allSatisfy { event ->
+            assertThat(event.formattedMessage).doesNotContain("jane.doe@se.uni-heidelberg.de", "nobody")
+            assertThat(ThrowableProxyUtil.asString(event.throwableProxy))
+                .doesNotContain("jane.doe@se.uni-heidelberg.de", "nobody")
+        }
     }
 
     @ParameterizedTest

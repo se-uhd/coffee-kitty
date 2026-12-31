@@ -1,0 +1,21 @@
+# markdownlint-cli2 checks the length of the lines of the Markdown files in gradle check, in the task
+# markdownLineLength, and the linter of ai-slop applies the same limit after an edit (.ai-slop/markdown-lint.json),
+# without strict, because it would report a link definition that markdownlint accepts. A line has at most 120 characters
+# outside code blocks and tables (doc/adr/013-limits-for-text.md).
+config:
+  default: false
+  MD013:
+    line_length: 120
+    heading_line_length: 120
+    code_blocks: false
+    tables: false
+    strict: true
+globs:
+  - "**/*.md"
+# The copies of code-slop and model-diagram-review. A rewritten path can make a line of a copy longer than 120
+# characters, and nobody edits a copy.
+ignores:
+  - ".agents/skills/**"
+  - ".claude/code-slop/**"
+  - ".claude/skills/**"
+gitignore: true

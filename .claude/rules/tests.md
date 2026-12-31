@@ -69,7 +69,7 @@ Test each part of the code at the level that can detect its faults:
   transaction.
 - Write a boundary value as a literal, such as `100_001`, and not from the constant of the production check, such as
   `Payment.MAX_DEPOSIT_CENTS + 1`, because a wrong constant moves the check and the test together. `scanTests` fails
-  for such a value (rule `boundary-from-production-constant`).
+  for such a value (rule `production-logic-in-test`).
 - A test may check which values a message contains or leaves out, such as the name of an invalid field, a rejected
   value, or a login name in a log message.
 - The tests in `models/` are the exception, because they check the assumptions of a model about the code

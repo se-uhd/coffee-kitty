@@ -12,8 +12,9 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   by its amount in one transaction (FR-4 and FR-10).
 - `GET /api/users/{userId}/balance` and `GET /api/kitty/balance` return a balance and the kitty balance in euro cents
   to every known acting user (FR-15 and FR-16).
-- System tests check that every endpoint without `OpenEndpoint` answers 401 to a request without an acting user, and
-  that the body of a 500 holds only the fields of an error response, as the tests of the coffee app of SE@UHD do.
+- System tests check that every endpoint without `OpenEndpoint` answers 401 to a request without an acting user.
+- System tests check that the body of a 500 holds only the fields of an error response, as the tests of the coffee app
+  of SE@UHD do.
 
 ### Changed
 
@@ -21,6 +22,22 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   `@unimplemented`.
 - PIT fails at the fourth undetected mutant with both minimums at 94% for 54 mutants (ADR 028).
 - detekt checks the lines inside strings against the limit of 120 characters as well (ADR 030).
+- The checks, the skills, and the hooks of code-slop come from its release 2026-12_rev9, whose configuration is
+  `code-slop.toml` (ADR 031).
+- `gradle build` checks the length of the Markdown files with markdownlint and Vale, which `mise install` installs. Vale
+  limits the words of a file, and the limits of its lines are gone.
+- A bullet of a commit message has at most 25 words. The scripts of ai-slop in `.ai-slop/` check the format of the
+  messages with Python 3 instead of code-slop.
+- The hooks of Claude Code and Codex call the commands of code-slop without a launcher, and pi runs no hook of
+  code-slop. The Git hook `post-commit` checks the tests of each commit.
+- The library that checks and draws the models is `model-diagram-review` 2026-12 instead of `code-slop-models`, with
+  the skills `write-statecharts` and `write-domain-model`.
+- TLC is 1.8.0 instead of 1.7.4, which opened a port on all network addresses during a model check.
+- detekt is 2.0.0-alpha.8 instead of 2.0.0-alpha.6. It reports a test that captures or redirects the console, and two
+  such tests now read the log events.
+- Gradle reports the use of a deprecated feature again, because the new release of detekt causes no such warning.
+- A system test checks the length of the texts in the OpenAPI definition that the app serves.
+- A test function that JUnit skips, such as a private one, fails the build.
 
 ## [0.4.2] - 2026-12-10
 
@@ -28,6 +45,7 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 
 - The texts on the payments, the price, the beans, and the ratings no longer state that a domain service is missing,
   so that a new domain service leaves only the KDoc of its API port to update.
+  <!-- vale CodeSlop.ListItemWords = NO -->
 - `README.md` says what code-slop checks and that `CLAUDE.md` holds the conventions of the project, not only of agents.
 - `scanTests` names the catalog of the test rules, with the reason and the fix of each rule, instead of a skill for
   agents.

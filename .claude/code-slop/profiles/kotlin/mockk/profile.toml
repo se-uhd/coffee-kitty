@@ -1,0 +1,43 @@
+title = "MockK"
+markers = ['io\.mockk\.']
+header = "import io.mockk.verify"
+
+[[rule]]
+id = "overcoupled-test"
+bad = '''
+verify(exactly = 2) { repository.save(any()) }
+verifyOrder {
+    lock.acquire()
+    repository.save(any())
+}
+'''
+good = '''
+assertThat(repository.findAll()).containsExactly(order)
+verify(exactly = 0) { repository.delete(any()) }
+confirmVerified(mailer)
+'''
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+reason = "MockK cannot assert a literal or compare a value with itself, because it verifies calls, not values. A MockK verification takes its calls as a lambda and has no builder that needs a final call."
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+reason = "MockK does not expect failures. The assertions of the runner and of AssertJ do."
+
+[[not-applicable]]
+id = "flaky-test"
+variation = "A retry that hides a flaky test"
+reason = "MockK does not retry tests, because it does not run them."
+
+[diff]
+assertions = ['\b(?:co)?[vV]erify\w*\s*[({]', '\bconfirmVerified\s*\(']
+
+# A MockK stub or verification matches the calls of the system under test against the values in its lambda, so
+# `fragile-test` does not read a text in it as a test input. A call such as `returns` sets the result of the
+# stub, which is a test input.
+[doubles]
+checks = ["every", "coEvery", 'verify\w*', 'coVerify\w*']
+results = ['returns\w*', "answers", "coAnswers", 'throws\w*', "just"]

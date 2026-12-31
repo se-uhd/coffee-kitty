@@ -1,0 +1,53 @@
+title = "testify"
+markers = ['github\.com/stretchr/testify']
+header = "import \"github.com/stretchr/testify/require\""
+
+[[rule]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+bad = '''
+require.Error(t, err)
+'''
+good = '''
+require.ErrorIs(t, err, ErrNotFound)
+'''
+
+[[rule]]
+id = "sensitive-equality"
+bad = '''
+require.EqualError(t, err, ErrNotFound.Error())
+'''
+good = '''
+require.ErrorIs(t, err, ErrNotFound)
+'''
+
+[[rule]]
+id = "overcoupled-test"
+bad = '''
+store.AssertNumberOfCalls(t, "Save", 2)
+'''
+good = '''
+require.Equal(t, []Order{order}, store.Orders())
+store.AssertNumberOfCalls(t, "Delete", 0)
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+assert.Equal(t, total, total)
+require.True(t, true)
+'''
+good = '''
+assert.Equal(t, 300, cart.Total())
+'''
+
+[diff]
+assertions = ['\b(?:assert|require)\.\w+\s*\(', '\.(?:Assert|Require)\(\)\.\w+\s*\(', '\.Assert\w+\s*\(']
+
+# A testify mock matches the calls of the system under test against the arguments of `On`, and `AssertCalled` checks
+# them, so `fragile-test` does not read a text in them as a test input. A call such as `Return` sets the
+# result of the mock, which is a test input.
+[doubles]
+checks = ["On", 'Assert\w*Called']
+results = ['Return\w*', "Run", "Panic"]

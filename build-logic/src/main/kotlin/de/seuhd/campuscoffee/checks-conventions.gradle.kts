@@ -28,26 +28,36 @@ val repository = layout.projectDirectory
 val outsideTheRepository =
     listOf("**/build/**", "**/.gradle/**", ".git/**", ".claude/worktrees/**", "**/node_modules/**")
 
-// ADR-013 the checks of the Markdown files come from the command line of code-slop
+// ADR-013 the checks of the changelog, the ADRs, and the tests come from the command line of code-slop
 val codeSlop = the<VersionCatalogsExtension>().named("codeSlop")
 val codeSlopCli = configurations.create("codeSlopCli") { isCanBeConsumed = false }
 dependencies { codeSlopCli(codeSlop.findLibrary("cli").get()) }
-val markdownFiles =
-    fileTree(repository) {
-        include("**/*.md", ".claude/code-slop/code-slop.toml", "config/markdown/limits.yml")
-        exclude(outsideTheRepository + ".idea/**")
-    }
 
-val markdownLimits =
-    tasks.register<CodeSlopTask>("markdownLimits") {
+val markdownStructure =
+    tasks.register<CodeSlopTask>("markdownStructure") {
         group = "verification"
-        description = "Fails when a Markdown file breaks a limit of config/markdown/limits.yml or no entry lists it."
+        description = "Fails when CHANGELOG.md breaks Keep a Changelog or when an ADR breaks doc/adr/template.md."
         classpath.from(codeSlopCli)
         arguments.set(listOf("check-markdown"))
-        header.set("Markdown files break the limits of config/markdown/limits.yml:")
-        ignoreViolations.set(false)
-        checkedFiles.from(markdownFiles)
+        header.set("The changelog or an ADR breaks a rule of .claude/code-slop/rules/markdown.toml:")
+        checkedFiles.from(fileTree(repository) { include("CHANGELOG.md", "doc/adr/*.md", "code-slop.toml") })
         root.set(repository)
+    }
+
+// ADR-031 mise runs both linters in the versions of mise.toml
+val markdownLineLength =
+    tasks.register<Exec>("markdownLineLength") {
+        group = "verification"
+        description = "Fails when a line of a Markdown file is longer than .markdownlint-cli2.yaml allows."
+        commandLine("mise", "exec", "--", "markdownlint-cli2")
+    }
+val markdownWordLimits =
+    tasks.register<Exec>("markdownWordLimits") {
+        group = "verification"
+        description = "Fails when a Markdown file has more words than config/markdown/word-limits.ini allows."
+        commandLine("mise", "exec", "--", "vale", "--config", "config/markdown/word-limits.ini")
+        args("CHANGELOG.md", "CLAUDE.md", "AGENTS.md", "README.md", "GLOSSARY.md", "models/README.md")
+        args(".claude/rules", "requirements", "doc/adr")
     }
 
 configurations.matching { it.name.startsWith("detekt") }.configureEach {
@@ -83,48 +93,49 @@ val detektBuildLogic =
             .withPathSensitivity(PathSensitivity.NAME_ONLY)
     }
 
-// ADR-013 the scanner of code-slop tolerates the findings of .claude/code-slop/baseline.tsv, which may only shrink
+// ADR-013 the scanner of code-slop checks the tests
 val scanTests =
     tasks.register<CodeSlopTask>("scanTests") {
         group = "verification"
-        description = "Fails when a test breaks a rule of code-slop that .claude/code-slop/baseline.tsv does not list."
+        description = "Fails when a test breaks a rule of code-slop."
         classpath.from(codeSlopCli)
         arguments.set(listOf("scan-tests"))
-        header.set("Tests break rules of code-slop, which .claude/code-slop/catalog/rules/tests.toml explains:")
-        ignoreViolations.set(false)
+        header.set("Tests break rules of code-slop, which .claude/code-slop/rules/tests.toml explains:")
         checkedFiles.from(
             fileTree(repository) {
-                include("*/src/test/**", "*/src/testFixtures/**", ".claude/code-slop/*")
+                include("*/src/test/**", "*/src/testFixtures/**", "code-slop.toml")
                 exclude(outsideTheRepository)
             }
         )
         root.set(repository)
     }
 
-tasks.register<CodeSlopTask>("ruleIndex") {
+val rules = fileTree(repository) { include(".claude/rules/*.md") }
+
+tasks.register<RuleIndexTask>("ruleIndex") {
     group = "documentation"
     description = "Writes the lists of the rule files in CLAUDE.md and AGENTS.md from the front matter of the rules."
-    classpath.from(codeSlopCli)
-    arguments.set(listOf("check-markdown", "--fix"))
-    header.set("")
-    ignoreViolations.set(true)
-    checkedFiles.from(markdownFiles)
+    ruleFiles.from(rules)
     root.set(repository)
+    verify.set(false)
 }
 
-// ADR-013 a stale list of the rule files fails this task with its own message, not markdownLimits
 val ruleIndexCheck =
-    tasks.register<CodeSlopTask>("ruleIndexCheck") {
+    tasks.register<RuleIndexTask>("ruleIndexCheck") {
         group = "verification"
         description = "Fails when a list of the rule files in CLAUDE.md or AGENTS.md differs from the rules."
-        classpath.from(codeSlopCli)
-        arguments.set(listOf("check-markdown", "--only", "rule-index"))
-        header.set("")
-        ignoreViolations.set(false)
-        checkedFiles.from(markdownFiles)
+        ruleFiles.from(rules)
         root.set(repository)
+        verify.set(true)
     }
 
 tasks.named("check") {
-    dependsOn(markdownLimits, detektBuildLogic, ruleIndexCheck, scanTests)
+    dependsOn(
+        markdownStructure,
+        markdownLineLength,
+        markdownWordLimits,
+        detektBuildLogic,
+        ruleIndexCheck,
+        scanTests
+    )
 }

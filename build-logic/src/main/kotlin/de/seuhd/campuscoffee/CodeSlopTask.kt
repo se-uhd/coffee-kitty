@@ -19,7 +19,7 @@ import javax.inject.Inject
 
 /**
  * Runs a check of the command line of code-slop (doc/adr/013-limits-for-text.md) on the repository and fails with
- * [header] and the violations when the check reports any, as the tasks of build-logic did before code-slop.
+ * [header] and the violations when the check reports any.
  */
 abstract class CodeSlopTask
     @Inject
@@ -34,9 +34,6 @@ abstract class CodeSlopTask
 
         @get:Input
         abstract val header: Property<String>
-
-        @get:Input
-        abstract val ignoreViolations: Property<Boolean>
 
         @get:InputFiles
         @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -58,16 +55,14 @@ abstract class CodeSlopTask
                     isIgnoreExitValue = true
                 }
             val text = output.toString(Charsets.UTF_8).trim()
-            val violations = result.exitValue == VIOLATIONS
-            val message = listOf(header.get(), text).filter { it.isNotEmpty() }.joinToString("\n")
             when {
-                violations && !ignoreViolations.get() -> throw GradleException(message)
-                result.exitValue != 0 && !violations -> throw GradleException(text)
-                text.isNotEmpty() && result.exitValue == 0 -> logger.lifecycle(text)
+                result.exitValue == VIOLATIONS -> throw GradleException(header.get() + "\n" + text)
+                result.exitValue != 0 -> throw GradleException(text)
+                text.isNotEmpty() -> logger.lifecycle(text)
             }
         }
 
         private companion object {
-            const val VIOLATIONS = 2
+            const val VIOLATIONS = 1
         }
     }

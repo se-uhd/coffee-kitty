@@ -1,0 +1,331 @@
+title = "Bats"
+markers = ['(?m)^\s*@test\s', '(?m)[^ \t()]+[ \t]*\(?\)?[ \t]+\{[ \t]+#[ \t]*@test[ \t]*$', '^#!.*\bbats\b']
+header = "#!/usr/bin/env bats"
+
+[[native]]
+tool = "ShellCheck"
+configured = [
+  { file = ".shellcheckrc" },
+  { file = "mise.toml", contains = '\bshellcheck\b' },
+  { file = ".github/workflows/*", contains = '\bshellcheck\b' },
+]
+rules = [
+    "SC2314 and SC2315 for a negation at the top level of a Bats test that does not end it",
+    "SC2251 for a negation that skips errexit in a script that is no Bats file",
+    "SC2155 for a declaration whose value is or holds a command substitution itself, also in double quotes",
+]
+covers = ["neverfail-test"]
+
+[[reference]]
+id = "bats-gotchas"
+citation = "Bats-core documentation, Gotchas."
+url = "https://bats-core.readthedocs.io/en/stable/gotchas.html"
+quote = "The set -e handling of [[ ]] and (( )) changed in Bash 4.1. Older versions, like 3.2 on MacOS, don’t abort the test when they fail, unless they are the last command before the (test) function returns"
+
+[[reference]]
+id = "bats-writing-tests"
+citation = "Bats-core documentation, Writing tests, When not to use run."
+url = "https://bats-core.readthedocs.io/en/stable/writing-tests.html"
+quote = "because ! command args ... will only fail the test if it is the last command and thereby determines the test function's exit code."
+
+[[reference]]
+id = "bats-writing-tests-retries"
+citation = "Bats-core documentation, Writing tests, Special variables."
+url = "https://bats-core.readthedocs.io/en/stable/writing-tests.html"
+quote = "$BATS_TEST_RETRIES is the maximum number of additional attempts that will be made on a failed test before it is finally considered failed."
+
+[[reference]]
+id = "bats-writing-tests-focus"
+citation = "Bats-core documentation, Writing tests, Focusing on tests with bats:focus tag."
+url = "https://bats-core.readthedocs.io/en/stable/writing-tests.html"
+quote = "If a test with the tag bats:focus is encountered in a test suite, all other tests will be filtered out and only those tagged with this tag will be executed."
+
+[[native]]
+tool = "bats-core"
+configured = [{ file = "*.bats" }]
+rules = ["a run with a test tagged bats:focus fails unless BATS_NO_FAIL_FOCUS_RUN is set"]
+covers = ["neverfail-test"]
+references = ["bats-writing-tests-focus"]
+
+[[rule]]
+id = "neverfail-test"
+variation = "A check that is skipped or ignored"
+references = ["bats-gotchas", "bats-writing-tests"]
+bad = '''
+@test "deploy refuses an unsigned tag" {
+    run deploy v1.0.0
+    [ "$status" -eq 1 ] && grep -q refused <<<"$output"
+    [[ $output != *"E: "* ]]
+    local lines=$(($(wc -l <deploy.log)))
+    if [ "$lines" -gt 0 ]; then
+        ! grep -q unsigned deploy.log
+    fi
+    echo done
+}
+'''
+good = '''
+@test "deploy refuses an unsigned tag" {
+    run deploy v1.0.0
+    [ "$status" -eq 1 ]
+    [[ $output != *"E: "* && $output != *"W: "* ]] || false
+    ! grep -q skipped <<<"$output" || false
+    local log
+    log=$(cat deploy.log)
+    run -1 grep -q unsigned <<<"$log"
+    grep -q refused <<<"$output"
+}
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+@test "backup writes a dump" {
+    run backup
+}
+
+@test "backup prints the name of the dump" {
+    run backup
+    [ "$output" = "$output" ]
+}
+'''
+good = '''
+@test "backup writes a dump" {
+    run backup
+    [ "$status" -eq 0 ]
+    [ "$output" = "dump.sql" ]
+}
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A check that is skipped or ignored"
+bad = '''
+@test "backup writes a dump" {
+    skip
+}
+'''
+good = '''
+@test "backup writes a dump" {
+    skip "needs a database server"
+}
+'''
+
+[[rule]]
+id = "fixed-wait"
+bad = '''
+@test "the service starts" {
+    start_service
+    sleep 2
+}
+
+@test "the service waits for its lock" {
+    ( sleep 1; release_lock ) &
+    start_service
+}
+
+@test "the renewal waits for the lock of the cleanup" {
+    flock "$LOCK" sleep 2 &
+    run renew
+    [ "$status" -eq 0 ]
+}
+'''
+good = '''
+@test "the service starts" {
+    start_service
+    wait_until 5 service_ready
+}
+
+@test "the service waits for its lock" {
+    start_service &
+    wait_until 5 service_waits
+    release_lock
+}
+'''
+
+[[rule]]
+id = "flaky-test"
+variation = "An uncontrolled wall clock, time zone, or locale"
+bad = '''
+@test "the check ends in time" {
+    SECONDS=0
+    check_certificates
+    ((SECONDS < 10))
+}
+
+@test "the cutoff holds" {
+    now=$(date +%s)
+}
+'''
+good = '''
+@test "the cutoff holds" {
+    now=$(date -d 2025-11-27T10:00:00Z +%s)
+}
+'''
+
+[[rule]]
+id = "fragile-test"
+variation = "A double that reads arguments by position"
+bad = '''
+curl() {
+    out=${@: -2:1}
+    cp release.tar.gz "${@: -2:1}"
+}
+'''
+good = '''
+curl() {
+    out=$(arg_after -o "$@")
+}
+'''
+
+[[rule]]
+id = "flaky-test"
+variation = "A retry that hides a flaky test"
+references = ["bats-writing-tests-retries"]
+bad = '''
+BATS_TEST_RETRIES=2
+
+@test "backup writes a dump" {
+    run backup
+    [ "$status" -eq 0 ]
+}
+'''
+good = '''
+@test "backup writes a dump" {
+    run backup
+    [ "$status" -eq 0 ]
+}
+'''
+
+[[rule]]
+id = "fragile-test"
+variation = "The test repeats a text that the production code spells out"
+bad = '''
+@test "order refuses an empty order" {
+    run order
+    [ "$output" = "an order needs at least one item" ]
+}
+'''
+good = '''
+@test "order refuses an empty order" {
+    run order
+    [ "$status" -eq 3 ]
+}
+'''
+production-path = "lib/order.sh"
+production = '''
+die 3 "an order needs at least one item"
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A check that is skipped or ignored"
+bad = '''
+@test "the backup keeps its dump" {
+    run backup
+    [ "$status" -eq 0 ]
+    [ -s dump.sql ] || true
+}
+'''
+good = '''
+@test "the backup keeps its dump" {
+    run backup
+    [ "$status" -eq 0 ]
+    [ -s dump.sql ]
+    rm -f dump.sql.tmp || true
+}
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+bad = '''
+@test "the install leaves no key in the keys file" {
+    run install_receiver
+    [ "$status" -eq 0 ]
+    ! grep -q '^[^#]' keys
+}
+'''
+good = '''
+@test "the install leaves no key in the keys file" {
+    run install_receiver
+    [ "$status" -eq 0 ]
+    run -1 grep -q '^[^#]' keys
+}
+'''
+
+[[rule]]
+id = "fragile-test"
+variation = "The test proves that nothing changed only by a missing log line"
+bad = '''
+@test "a failed import keeps the old certificate" {
+    run install_cert new.crt
+    [ "$status" -eq 1 ]
+    [[ $output != *"the import stopped or restarted"* ]]
+}
+'''
+good = '''
+@test "a failed import keeps the old certificate" {
+    run install_cert new.crt
+    [ "$status" -eq 1 ]
+    cmp old.crt "$CERT_DIR/cert.pem"
+}
+'''
+production-path = "lib/import.sh"
+production = '''
+log "ERROR: the import stopped or restarted $unit"
+'''
+
+[[rule]]
+id = "production-logic-in-test"
+bad = '''
+@test "the agent asks Homebrew again after six hours" {
+    source lib/cache.sh
+    run fresh brew $((1000 + CACHE_SECONDS))
+    [ "$status" -eq 1 ]
+}
+'''
+good = '''
+@test "the agent asks Homebrew again after six hours" {
+    source lib/cache.sh
+    run fresh brew $((1000 + 21600))
+    [ "$status" -eq 1 ]
+}
+'''
+production-path = "lib/cache.sh"
+production = '''
+CACHE_SECONDS=21600
+'''
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "The test checks only its own setup or its own double"
+reason = "A script reads its settings from environment variables, which a test sets before it runs the script, and a reviewer judges it. A stub on the path replaces a program by its name, and a reviewer judges what it replaces."
+
+[[not-applicable]]
+id = "sensitive-equality"
+reason = "Shell has no error values or objects. A test compares text by design."
+
+[[not-applicable]]
+id = "overcoupled-test"
+reason = "A stub that counts its calls is a function of the test, which a reviewer judges."
+
+[[not-applicable]]
+id = "testing-implementation-details"
+variation = "The test reaches into internals"
+reason = "A test sources the script and calls its functions by design, which a reviewer judges."
+
+[[not-applicable]]
+id = "testing-implementation-details"
+variation = "The test searches the source text where it could test the behavior"
+reason = "A test that greps a script instead of running it is rare, and a reviewer judges it."
+
+[diff]
+assertions = [
+    '^[ \t]*\[\[?[ \t]',
+    '^[ \t]*\(\(',
+    '\b(?:assert|refute)(?:_\w+)?\b',
+    '^[ \t]*run[ \t]+(?:-\d+|!)[ \t]',
+    '^[ \t]*(?:grep|cmp|diff)[ \t](?![^\n]*(?:(?<!\|)\|(?!\|)|&&|\|\|[ \t]*(?:true|:|return[ \t]+0)(?![\w-])))',
+]
+skips = ['^[ \t]*skip(?=[ \t;&|]|$)']

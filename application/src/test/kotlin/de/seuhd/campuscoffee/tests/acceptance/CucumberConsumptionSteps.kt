@@ -22,7 +22,7 @@ class CucumberConsumptionSteps(
     private lateinit var loginName: String
     private var lastStatus: Int = 0
 
-    @ParameterType("\\d{2}:\\d{2}:\\d{2}")
+    @ParameterType("""\d{2}:\d{2}:\d{2}""")
     fun time(value: String): LocalTime = LocalTime.parse(value)
 
     @Given("the user {string}")

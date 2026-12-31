@@ -1,0 +1,99 @@
+title = "XCTest"
+markers = ['import\s+XCTest']
+header = "import XCTest"
+
+[[rule]]
+id = "neverfail-test"
+variation = "A check that is skipped or ignored"
+bad = '''
+throw XCTSkip()
+'''
+good = '''
+throw XCTSkip("needs the calendar permission of the test machine")
+'''
+
+[[rule]]
+id = "fixed-wait"
+bad = '''
+sleep(1)
+DispatchQueue.main.asyncAfter(deadline: .now() + 1) { server.stop() }
+'''
+good = '''
+wait(for: [loaded], timeout: 1)
+server.stop()
+try await withThrowingTaskGroup(of: Void.self) { group in
+    group.addTask { try await server.answer() }
+    group.addTask {
+        try await Task.sleep(nanoseconds: 5_000_000_000)
+        throw TimeoutError()
+    }
+    try await group.next()
+    group.cancelAll()
+}
+'''
+
+[[rule]]
+id = "neverfail-test"
+variation = "A missing or weak assertion"
+bad = '''
+XCTAssertTrue(true)
+XCTAssertEqual(total, total)
+'''
+good = '''
+XCTAssertEqual(cart.total, 300)
+'''
+
+[[rule]]
+id = "fragile-test"
+variation = "The test repeats a text that the production code spells out"
+bad = '''
+XCTAssertEqual(error.message, "An order needs at least one item")
+'''
+good = '''
+XCTAssertEqual(error, .emptyOrder)
+'''
+production-path = "Sources/Order.swift"
+production = '''
+throw OrderError(message: "An order needs at least one item")
+'''
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "The test checks only its own setup or its own double"
+reason = "A type receives its settings through its initializer. A test that sets one passes it as an argument, and a reviewer judges it. XCTest has no doubles."
+
+[[not-applicable]]
+id = "sensitive-equality"
+reason = "A test compares an error by its type or case, which a reviewer judges."
+
+[[not-applicable]]
+id = "overcoupled-test"
+reason = "XCTest has no doubles."
+
+[[not-applicable]]
+id = "testing-implementation-details"
+variation = "The test reaches into internals"
+reason = "@testable import widens the access of a module by design. A reviewer judges what a test reads."
+
+[[not-applicable]]
+id = "testing-implementation-details"
+variation = "The test searches the source text where it could test the behavior"
+reason = "A reviewer judges a test that reads the source text."
+
+[[not-applicable]]
+id = "neverfail-test"
+variation = "An expected failure that is too broad"
+reason = "XCTAssertThrowsError takes a closure that checks the error, and a reviewer judges a missing one."
+
+[[not-applicable]]
+id = "flaky-test"
+variation = "A retry that hides a flaky test"
+reason = "The test plan sets the retries, and the command `scan-tests` does not read the test plan."
+
+[[not-applicable]]
+id = "production-logic-in-test"
+reason = "No detector reads the logic of an XCTest test, and a reviewer judges an expected value that the test computes."
+
+[diff]
+assertions = ['\bXCTAssert\w*\s*\(', '\bXCTFail\s*\(', '\bXCTUnwrap\s*\(']
+skips = ['\bXCTSkip\w*\s*\(']

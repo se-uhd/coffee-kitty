@@ -4,7 +4,7 @@
 
 ### Status
 
-Accepted
+Accepted, amended by [ADR-031](031-tools-for-the-checks-of-text.md)
 
 ### Date
 

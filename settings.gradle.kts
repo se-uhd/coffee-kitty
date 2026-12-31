@@ -28,10 +28,27 @@ dependencyResolutionManagement {
             }
             filter { includeGroup("de.seuhd.codeslop") }
         }
+        // ADR-031 the library of the models comes from a GitHub release as well
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    name = "model-diagram-review releases"
+                    url =
+                        uri(
+                            providers
+                                .gradleProperty("modelDiagramReviewReleases")
+                                .getOrElse("https://github.com/se-uhd/model-diagram-review-skill/releases/download")
+                        )
+                    patternLayout { artifact("[revision]/[artifact]-[revision](-[classifier]).[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeGroup("de.seuhd.modeldiagramreview") }
+        }
     }
 }
 
-// ADR-012 one pin of code-slop: the version of http:code-slop-cli in mise.toml, also for its other jars
+// ADR-012 one pin of code-slop: the version of http:code-slop-cli in mise.toml, also for its detekt rules
 val codeSlopPin = Regex("""^["']http:code-slop-cli["']\s*=\s*\{\s*version\s*=\s*["']([^"']+)["']""")
 val codeSlopVersion =
     file("mise.toml").readLines().firstNotNullOfOrNull { codeSlopPin.find(it)?.groupValues?.get(1) }
@@ -41,7 +58,6 @@ dependencyResolutionManagement {
         create("codeSlop") {
             library("cli", "de.seuhd.codeslop", "code-slop-cli").version(codeSlopVersion)
             library("detekt", "de.seuhd.codeslop", "code-slop-detekt").version(codeSlopVersion)
-            library("models", "de.seuhd.codeslop", "code-slop-models").version(codeSlopVersion)
         }
     }
 }

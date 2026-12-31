@@ -72,15 +72,15 @@ plugins.
   one line per tag. A private declaration has no KDoc. Other comments are only `// ADR-NNN <text>`, which names an ADR
   of `doc/adr/` and the part of it that applies, or `// External: <url> <reason>`. detekt applies all its rules to
   every Kotlin file, and the compiler fails on a warning (ADR-023).
-- `config/markdown/limits.yml` lists every Markdown file that Git does not ignore, with its limits, and
-  `gradle markdownLimits` fails for an unlisted file or a broken limit. `CHANGELOG.md` follows Keep a Changelog with
-  bullets of at most 2 lines.
+- A line of a Markdown file has at most 120 characters outside tables and code blocks (`.markdownlint-cli2.yaml`), and
+  `config/markdown/word-limits.ini` limits the words of a file (ADR 031). `CHANGELOG.md` follows Keep a Changelog with
+  bullets of at most 35 words.
 
 ## Commands
 
 Run Gradle as `mise exec -- gradle ...` or in a shell with mise activated. The project has no Gradle wrapper scripts,
-and mise installs Java, Gradle, and TLC in the exact versions of `mise.toml`. The dev database and the Testcontainers
-tests need Docker.
+and mise installs Java, Gradle, TLC, and the linters of the Markdown files in the exact versions of `mise.toml`. The dev
+database and the Testcontainers tests need Docker.
 
 ```shell
 gradle build                                                 # compile, every check and test, coverage check
@@ -138,14 +138,14 @@ most recent `## [x.y.z]` header, which `scripts/check-version-sync.sh` checks in
 
 - Write the subject as a Conventional Commit, `type(scope): description`, with at most 72 characters and one of the
   types feat, fix, docs, refactor, test, build, ci, chore, perf, and revert.
-- Write a body of 1 to 5 bullets of at most 2 lines of 72 characters that state the reason for the change, then the
-  trailers. One sentence of at most 25 words on at most 2 lines may summarize the change before the bullets, followed
-  by a blank line (ADR 026). End every commit message that Claude Code writes with the `Co-Authored-By:` trailer from
-  the harness instructions.
+- Write a body of 1 to 5 bullets that state the reason for the change, then the trailers. A bullet has at most 25 words
+  on at most 2 lines of 72 characters. One sentence of the same length may summarize the change before the bullets,
+  followed by a blank line (ADR 026). End every commit message that Claude Code writes with the `Co-Authored-By:`
+  trailer from the harness instructions.
 - Write for a reader of `git log` who cannot read your notes. Never cite a reference that is not in the repository,
   such as the id of a review finding. Group related work into a few cohesive commits.
-- `scripts/check-commit-message.sh` checks the format, `mise install` enables it as a Git hook (`mise.toml`), and
-  CI checks the commits of a pull request and of a push to `main`.
+- `scripts/check-commit-message.sh` checks the format with the limits of `.ai-slop/commit-format.json`, `mise install`
+  enables it as a Git hook (`mise.toml`), and CI checks the commits of a pull request and of a push to `main`.
 
 ## Rules for parts of the repository
 
@@ -159,7 +159,7 @@ task that it covers, even before you open a matching file:
 - `domain.md`: the ports, the value rules, the locks, and the models that follow a domain model.
 - `later-features.md`: the tables of later features and the rules for money (FR-4 to FR-6, FR-10 to FR-12, FR-15 to
   FR-19).
-- `models.md`: the TLA+ and Alloy models, with `models/README.md` and `.claude/skills/statechart/SKILL.md`.
+- `models.md`: the TLA+ and Alloy models, with `models/README.md` and `.claude/skills/write-statecharts/SKILL.md`.
 - `new-entity.md`: the steps to add an entity across the modules.
 - `requirements.md`: the IDs, the key words, and the sources of the numbers in `requirements/`.
 - `tests.md`: the test levels, the requests of the system tests, the test fixtures, and the test names.

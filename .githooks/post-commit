@@ -1,0 +1,4 @@
+#!/bin/sh
+# Checks the tests of a new commit with code-slop (doc/adr/031-tools-for-the-checks-of-text.md). Git ignores the exit
+# code of post-commit, so a finding appears in the output of git commit and does not undo the commit.
+exec sh .claude/code-slop/hooks/run-code-slop.sh scan-commit-tests HEAD

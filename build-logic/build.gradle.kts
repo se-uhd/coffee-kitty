@@ -19,6 +19,16 @@ dependencies {
     implementation(libs.ktlint.gradle.plugin)
     implementation(libs.detekt.gradle.plugin)
     implementation(libs.pitest.gradle.plugin)
+    implementation(libs.snakeyaml)
+
+    testImplementation(enforcedPlatform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+tasks.test {
+    useJUnitPlatform()
+    systemProperty("junit.platform.discovery.issue.severity.critical", "INFO")
 }
 
 ktlint {
