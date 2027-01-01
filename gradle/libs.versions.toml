@@ -27,8 +27,10 @@ dependency-management = "1.1.7"
 ktlint-plugin = "14.2.0"
 ktlint-tool = "1.8.0"
 # The Kotlin compiler that ktlint runs on. ktlint 1.8.0 comes with Kotlin 2.2.21, which prints sun.misc.Unsafe warnings
-# on JDK 25. On Kotlin 2.4.21, ktlint fails with "Extensions storage is not registered". On Kotlin 2.4.10, ktlint runs
-# without the warnings and without the error.
+# on JDK 25. On Kotlin 2.4.21, ktlint fails with "Extensions storage is not registered", and on Kotlin 2.5.0 with
+# "KtStubElementTypes does not have member field". On Kotlin 2.4.10, ktlint runs without the warnings and the errors,
+# but it cannot parse the square brackets of a positional destructuring, `[a, b]`. The code names the properties that a
+# destructuring reads instead, as in `(val a = first, val b = second)`.
 ktlint-kotlin = "2.4.10"
 # The static analysis that `check` runs.
 detekt = "2.0.0-alpha.8"

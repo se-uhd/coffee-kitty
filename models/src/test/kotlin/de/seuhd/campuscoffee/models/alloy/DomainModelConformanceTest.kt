@@ -103,8 +103,8 @@ class DomainModelConformanceTest {
     fun `the Alloy model and DomainValidator accept the same values of each property`(): List<DynamicTest> =
         MODEL.classSigs
             .flatMap { sig -> sig.fields.map { sig to it } }
-            .filter { (_, field) -> field.target in RULED_VALUE_SIGS }
-            .map { (sig, field) ->
+            .filter { (val field = second) -> field.target in RULED_VALUE_SIGS }
+            .map { (val sig = first, val field = second) ->
                 dynamicTest("${sig.name}.${field.label}") {
                     val predicate = predicate(sig, field)
                     for (valueClass in MODEL.children(field.target)) {

@@ -111,7 +111,7 @@ class ExpenseAndBalanceRepositoryIntegrationTest : AbstractDataIntegrationTest()
 
     private fun assertRefused(vararg expenses: Pair<String, ExpenseEntity>) {
         assertSoftly { softly ->
-            for ((description, expense) in expenses) {
+            for ((val description = first, val expense = second) in expenses) {
                 expense.id = randomId()
                 softly
                     .assertThatThrownBy { expenseRepository.saveAndFlush(expense) }

@@ -40,8 +40,8 @@ class ErrorResponsesCustomizer :
         handlerMethod: HandlerMethod
     ): Operation {
         val responses = operation.responses ?: ApiResponses()
-        derivedResponses(operation, handlerMethod).forEach { (status, description) ->
-            responses.putIfAbsent(status.value().toString(), ApiResponse().description(description))
+        derivedResponses(operation, handlerMethod).forEach {
+            responses.putIfAbsent(it.key.value().toString(), ApiResponse().description(it.value))
         }
         val errorContent =
             Content().addMediaType(
@@ -49,10 +49,7 @@ class ErrorResponsesCustomizer :
                 MediaType().schema(Schema<Any>().`$ref`(ERROR_RESPONSE_SCHEMA))
             )
         responses.filterKeys(::isError).values.forEach { it.content = errorContent }
-        operation.responses =
-            responses.toSortedMap().entries.fold(ApiResponses()) { sorted, (status, response) ->
-                sorted.addApiResponse(status, response)
-            }
+        operation.responses = ApiResponses().apply { putAll(responses.toSortedMap()) }
         return operation
     }
 
@@ -69,9 +66,11 @@ class ErrorResponsesCustomizer :
         val hasBody = parameters.any { it.hasParameterAnnotation(RequestBody::class.java) }
         val pathVariables = parameters.filter { it.hasParameterAnnotation(PathVariable::class.java) }
         val hasResponseBody =
-            operation.responses.orEmpty().any { (status, response) ->
-                status.startsWith("2") && !response.content.isNullOrEmpty()
-            }
+            operation.responses
+                .orEmpty()
+                .filterKeys { it.startsWith("2") }
+                .values
+                .any { !it.content.isNullOrEmpty() }
         val examples =
             listOfNotNull(
                 "an id that is not a UUID".takeIf { pathVariables.any { it.parameterType == UUID::class.java } },

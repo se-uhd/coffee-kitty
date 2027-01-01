@@ -31,7 +31,10 @@ class OpenApiDefinitionSystemTests : AbstractSystemTest() {
     @Test
     fun `the OpenAPI definition documents every status that the tests observe`() {
         val observed = observed()
-        val undocumented = observed.filter { (endpoint, status) -> status !in definition.statuses.getValue(endpoint) }
+        val undocumented =
+            observed.filter { (val endpoint = first, val status = second) ->
+                status !in definition.statuses.getValue(endpoint)
+            }
 
         assertThat(observed).`as`("statuses of documented endpoints that the tests observed").isNotEmpty()
         assertThat(undocumented).`as`("observed statuses that the OpenAPI definition does not document").isEmpty()
@@ -40,10 +43,10 @@ class OpenApiDefinitionSystemTests : AbstractSystemTest() {
     @Test
     fun `the tests observe every status that the OpenAPI definition documents`() {
         val observed = observed()
-        val documented = definition.statuses.flatMap { (endpoint, statuses) -> statuses.map { endpoint to it } }
+        val documented = definition.statuses.flatMap { entry -> entry.value.map { entry.key to it } }
 
         val untested =
-            documented.filterNot { (endpoint, status) ->
+            documented.filterNot { (val endpoint = first, val status = second) ->
                 (endpoint to status) in observed ||
                     (endpoint to status) in NOT_YET_TESTED ||
                     (status in RULE_STATUSES && observed.any { it.second == status })

@@ -78,19 +78,14 @@ class OpenApiDefinition(
                     .responseBody
             val definition = STRICT_JSON_MAPPER.readTree(checkNotNull(bytes))
             val statuses =
-                definition
-                    .path("paths")
-                    .properties()
-                    .flatMap { (path, operations) ->
-                        operations.properties().map { (method, operation) ->
-                            Endpoint(method.uppercase(), path) to
-                                operation
-                                    .path("responses")
-                                    .propertyNames()
-                                    .mapNotNull { it.toIntOrNull() }
-                                    .toSet()
+                buildMap {
+                    definition.path("paths").forEachEntry { path, operations ->
+                        operations.forEachEntry { method, operation ->
+                            val documented = operation.path("responses").propertyNames().mapNotNull { it.toIntOrNull() }
+                            put(Endpoint(method.uppercase(), path), documented.toSet())
                         }
-                    }.toMap()
+                    }
+                }
             assertThat(statuses).`as`("the endpoints of the OpenAPI definition").isNotEmpty()
             return OpenApiDefinition(statuses, textsOf(definition, emptyList()))
         }

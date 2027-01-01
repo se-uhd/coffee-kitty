@@ -24,6 +24,8 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   `@unimplemented`.
 - PIT fails at the fourth undetected mutant with both minimums at 94% for 54 mutants (ADR 028).
 - detekt checks the lines inside strings against the limit of 120 characters as well (ADR 030).
+- Kotlin 2.5.0 replaces 2.4.21. A destructuring of a pair names the properties that it reads, such as
+  `(val method = first, val path = second)`, since Kotlin plans to read the short form `(method, path)` by name.
 - The checks, the skills, and the hooks of code-slop come from its release 2026-12_rev9, whose configuration is
   `code-slop.toml` (ADR 031).
 - `gradle build` checks the length of the Markdown files with markdownlint and Vale, which `mise install` installs. Vale
