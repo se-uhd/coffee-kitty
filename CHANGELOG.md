@@ -41,6 +41,11 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 - A system test checks the length of the texts in the OpenAPI definition that the app serves.
 - A test function that JUnit skips, such as a private one, fails the build.
 
+### Security
+
+- Tomcat is 11.0.29 instead of the 11.0.27 that Spring Boot 4.2.0 manages (GHSA-hjgg-fgrg-v37h, critical). The app does
+  not use the RewriteValve, which the advisory is about.
+
 ## [0.4.2] - 2026-12-10
 
 ### Changed
