@@ -98,8 +98,9 @@ class ConsumptionConformanceTest {
 
     @TestFactory
     fun `undo succeeds exactly in the states in which the model has an undo step`(): List<DynamicTest> =
-        graph.states.map { (id, state) ->
-            val undoable = graph.steps.any { it.from == id && it.action == "Undo" }
+        graph.states.map { entry ->
+            val state = entry.value
+            val undoable = graph.steps.any { it.from == entry.key && it.action == "Undo" }
             dynamicTest("${describe(state)}, undo ${if (undoable) "succeeds" else "fails"}") {
                 for (counts in Counts.entries) {
                     for (timing in Timing.entries) {

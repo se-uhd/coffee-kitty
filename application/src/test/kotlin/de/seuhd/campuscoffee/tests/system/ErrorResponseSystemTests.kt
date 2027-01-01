@@ -109,7 +109,7 @@ class ErrorResponseSystemTests : AbstractSystemTest() {
         val userId = userFixture("maxmustermann").persistedId.toString()
 
         val statuses =
-            endpointsWithoutOpenEndpoint().associate { (method, pattern) ->
+            endpointsWithoutOpenEndpoint().associate { (val method = first, val pattern = second) ->
                 "$method $pattern" to statusWithoutActingUser(method, pattern.replace(PATH_VARIABLE, userId))
             }
 

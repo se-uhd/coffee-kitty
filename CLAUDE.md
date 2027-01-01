@@ -67,6 +67,9 @@ plugins.
   from the injected `Clock`. Other code calls `LocalDateTime.now(ZoneOffset.UTC)`, never the system time zone. The
   tests run in the time zone Asia/Tokyo, so a test fails when code uses the time zone of the JVM.
 - Declare every custom configuration key in a `*Properties` class, from which the IDE resolves the key.
+- Destructure a `Pair` by the names of its properties, as in `(val method = first, val path = second)`, and read a map
+  entry through `key` and `value`. ktlint 1.8.0 cannot parse the positional form `[a, b]` of Kotlin 2.5, and Qodana
+  reports the short form `(a, b)` and every destructuring of a map entry.
 - KDoc is required on contracts: the interfaces in a package `ports`, their functions, and the `*Properties` classes.
   Elsewhere, write KDoc only for what the code cannot say. A KDoc has at most 6 lines on a type and 3 elsewhere, and
   one line per tag. A private declaration has no KDoc. Other comments are only `// ADR-NNN <text>`, which names an ADR

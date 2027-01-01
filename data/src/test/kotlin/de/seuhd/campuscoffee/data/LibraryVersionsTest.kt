@@ -20,8 +20,7 @@ class LibraryVersionsTest {
         val comparison =
             version
                 .numbers()
-                .zip(fixedVersion.numbers())
-                .map { (actual, fixed) -> actual.compareTo(fixed) }
+                .zip(fixedVersion.numbers()) { actual, fixed -> actual.compareTo(fixed) }
                 .firstOrNull { it != 0 } ?: 0
         assertThat(comparison).`as`("the version $version of $className").isNotNegative()
     }

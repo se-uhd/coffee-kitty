@@ -52,7 +52,9 @@ class SecurityConfig {
             .logout { it.disable() }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests { requests ->
-                endpoints.forEach { (method, path) -> requests.requestMatchers(method, path).authenticated() }
+                endpoints.forEach { (val method = first, val path = second) ->
+                    requests.requestMatchers(method, path).authenticated()
+                }
                 requests.anyRequest().permitAll()
             }.exceptionHandling { it.authenticationEntryPoint(entryPoint) }
             .addFilterBefore(
@@ -72,9 +74,10 @@ class SecurityConfig {
         }
         return controllerFunctions
             .filterValues { !it.hasMethodAnnotation(OpenEndpoint::class.java) }
-            .flatMap { (mapping, function) ->
+            .flatMap { entry ->
+                val mapping = entry.key
                 val methods = mapping.methodsCondition.methods.map { it.asHttpMethod() }
-                check(methods.isNotEmpty()) { "The controller function ${function.method.name} has no HTTP method." }
+                check(methods.isNotEmpty()) { "The controller function ${entry.value.method.name} has no HTTP method." }
                 val withHead = if (HttpMethod.GET in methods) methods + HttpMethod.HEAD else methods
                 withHead.flatMap { method -> mapping.patternValues.map { path -> method to path } }
             }
