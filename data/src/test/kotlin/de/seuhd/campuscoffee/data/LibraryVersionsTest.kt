@@ -5,8 +5,8 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
 /**
- * The tests of the versions of the database libraries. Spring Boot 4.1.2 manages versions with security advisories,
- * and `gradle.properties` overrides them with the versions that fix the advisories.
+ * The tests of the versions of the database libraries. Spring Boot 4.2.0 managed versions with security advisories,
+ * and the tests fail when a later version of Spring Boot brings back a version older than the fix.
  */
 class LibraryVersionsTest {
     @ParameterizedTest
