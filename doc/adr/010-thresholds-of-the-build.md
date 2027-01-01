@@ -79,7 +79,9 @@ score to a whole percentage, so with 42 mutants, a minimum of 90% let the task p
 42 give 90%) and fail at the fifth. On 2026-12-10, both minimums rose to 91% (ADR 028), and the task fails at the fourth
 undetected mutant again. The unit tests detect 41 of 42 mutants, which PIT reports as 98%. With the deposits and the
 balances (FR-4, FR-10, FR-15, and FR-16), the unit tests detect 53 of 54 mutants (98%), and both minimums are 94% (ADR
-028): 50 detected mutants give 93% and fail, and 51 give 94% and pass.
+028): 50 detected mutants give 93% and fail, and 51 give 94% and pass. On 2027-01-01, Kotlin 2.5.0 compiles the range
+check of `recordDeposit` with one condition fewer, with PIT 1.30.2 and 1.31.0 alike. The unit tests detect 52 of 53
+mutants (98%), and both minimums are 93%: 49 detected mutants give 92% and fail, and 50 give 94% and pass.
 
 Two settings from the coffee app of SE@UHD are gone, because they showed no effect in 15 runs:
 

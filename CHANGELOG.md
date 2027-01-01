@@ -22,7 +22,7 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 
 - `CucumberTests` runs the acceptance scenarios of FR-4 and FR-10 in `deposit.feature`, which no longer have the tag
   `@unimplemented`.
-- PIT fails at the fourth undetected mutant with both minimums at 94% for 54 mutants (ADR 028).
+- PIT fails at the fourth undetected mutant with both minimums at 93% for 53 mutants (ADR 028).
 - detekt checks the lines inside strings against the limit of 120 characters as well (ADR 030).
 - Kotlin 2.5.0 replaces 2.4.21. A destructuring of a pair names the properties that it reads, such as
   `(val method = first, val path = second)`, since Kotlin plans to read the short form `(method, path)` by name.
