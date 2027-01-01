@@ -32,9 +32,11 @@ ADR-012 records why the build checks the models against the code.
 
 ## Facts of the statechart
 
-- The model `Consumption` covers the coffee count of a user (FR-3, FR-8, FR-9, FR-13). Its view is `ConsumptionView` in
+- The model `Consumption` covers the coffee count of a user (FR-3, FR-8, FR-9, FR-13). It has two charts:
+  `ConsumptionView` draws the transitions of a user, and `CorrectionView` those of an admin. Both are in
   `src/main/kotlin/de/seuhd/campuscoffee/models/statechart/views/`, and `VIEWS` in `Statechart.kt` lists the view of
-  each model that has a chart.
+  each chart. Neither draws the undo status (FR-9) or a refused request, because UML discards an event without an
+  enabled transition. The guard of `applyDelta(1)` therefore names the count at which the service refuses a coffee.
 - Each check of the code is a named operator with the function in a comment, such as `CanUndo` for
   `CoffeeConsumptionServiceImpl.undo`. `Consumption` stores each coffee time as "recent" or "old" and ends the grace
   periods in the order of the coffees.

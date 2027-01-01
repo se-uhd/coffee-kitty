@@ -10,7 +10,7 @@ import kotlin.io.path.readText
 
 class EndLabelPlacementTest {
     @Test
-    fun `the class diagram of DomainModel has no multiplicity on an edge, an arrowhead, or a class`() {
+    fun `the class diagram of DomainModel has no label of an association end on an edge, an arrowhead, or a class`() {
         val text = Path.of("src/main/alloy/DomainModel.als").readText()
         val source = toClassDiagram("DomainModel", text)
 

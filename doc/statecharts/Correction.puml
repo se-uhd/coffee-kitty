@@ -1,0 +1,25 @@
+@startuml
+!pragma layout elk
+hide empty description
+title Correction of the coffee count of a user (FR-8)
+state "coffee count is 0" as s0
+state c0 <<choice>>
+state "coffee count is above 0" as p0 {
+  state "user cannot undo a coffee" as s1
+  state c1 <<choice>>
+  state "user can undo a coffee" as s2
+  state c2 <<choice>>
+}
+c0 -up-> s0 : [coffee count = 0]
+c2 -up-> s2 : [most recent coffee\nin grace period]
+c1 -up-> s0 : [coffee count = 0]
+[*] --> s0
+c2 -up-> s1 : [else]
+c1 -up-> s1 : [else]
+c0 --> s1 : [else]
+s2 --> c2 : correctCount()
+c2 -up-> s0 : [coffee count = 0]
+s1 --> c1 : correctCount()
+s0 --> c0 : correctCount()
+caption TLC derived the states and transitions from the TLA+ model Consumption.tla.\nThe chart does not show every transition between these states.
+@enduml

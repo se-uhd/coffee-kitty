@@ -30,8 +30,10 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
   messages with Python 3 instead of code-slop.
 - The hooks of Claude Code and Codex call the commands of code-slop without a launcher, and pi runs no hook of
   code-slop. The Git hook `post-commit` checks the tests of each commit.
-- The library that checks and draws the models is `model-diagram-review` 2026-12 instead of `code-slop-models`, with
-  the skills `write-statecharts` and `write-domain-model`.
+- The library that checks and draws the models is `model-diagram-review` 2026-12_rev1 instead of `code-slop-models`,
+  with the skills `write-statecharts` and `write-domain-model`.
+- The diagrams of the models use the notation of UML. The corrections of an admin have a statechart of their own,
+  `doc/statecharts/Correction.svg`.
 - TLC is 1.8.0 instead of 1.7.4, which opened a port on all network addresses during a model check.
 - detekt is 2.0.0-alpha.8 instead of 2.0.0-alpha.6. It reports a test that captures or redirects the console, and two
   such tests now read the log events.

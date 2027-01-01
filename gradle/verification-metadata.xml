@@ -18,9 +18,9 @@
             <sha256 value="2b445a63fd8946be056ad15c5c2f0cdfe3d7f581dddbabae9b76d707ee705f5e" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
-      <component group="de.seuhd.modeldiagramreview" name="model-diagram-review" version="2026-12">
-         <artifact name="model-diagram-review-2026-12.jar">
-            <sha256 value="ad020438b8cbb0b93474278cf44b8933f9acfac0a63aca3b5444651b8b331f1e" origin="the SHA-256 checksum of the release asset"/>
+      <component group="de.seuhd.modeldiagramreview" name="model-diagram-review" version="2026-12_rev1">
+         <artifact name="model-diagram-review-2026-12_rev1.jar">
+            <sha256 value="2c8b2adb8bc968eff297956aa879fef58fee969f7086571b0e8f0e377a3f8831" origin="the SHA-256 checksum of the release asset"/>
          </artifact>
       </component>
    </components>

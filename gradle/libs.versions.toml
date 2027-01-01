@@ -44,7 +44,10 @@ plantuml = "1.2026.10"
 alloy = "6.2.0"
 # The library that runs TLC and the Alloy Analyzer and draws the diagrams of the models subproject. It comes from a
 # release of model-diagram-review-skill (settings.gradle.kts, ADR 031).
-model-diagram-review = "2026-12"
+model-diagram-review = "2026-12_rev1"
+# ELK, with which PlantUML lays out the statecharts, and its library xbase, which the POM of ELK does not name.
+elk = "0.12.2"
+xbase = "2.45.0"
 # SnakeYAML reads the front matter of the rule files in build-logic (ADR 031).
 snakeyaml = "2.7"
 # The mutation testing tool PIT. `pitest-tool` is the version of PIT, `pitest-junit5` is the version of its JUnit
@@ -99,6 +102,8 @@ cucumber-spring = { module = "io.cucumber:cucumber-spring", version.ref = "cucum
 archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 plantuml-mit = { module = "net.sourceforge.plantuml:plantuml-mit", version.ref = "plantuml" }
 alloy = { module = "org.alloytools:org.alloytools.alloy.dist", version.ref = "alloy" }
+elk-alg-layered = { module = "org.eclipse.elk:org.eclipse.elk.alg.layered", version.ref = "elk" }
+xbase-lib = { module = "org.eclipse.xtext:org.eclipse.xtext.xbase.lib", version.ref = "xbase" }
 model-diagram-review = { module = "de.seuhd.modeldiagramreview:model-diagram-review", version.ref = "model-diagram-review" }
 
 # Jars of the Gradle plugins that the convention plugins apply by id, for the classpath of build-logic

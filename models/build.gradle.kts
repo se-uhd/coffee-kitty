@@ -8,6 +8,8 @@ dependencies {
     implementation(libs.model.diagram.review)
     implementation(libs.plantuml.mit)
     implementation(libs.alloy)
+    runtimeOnly(libs.elk.alg.layered)
+    runtimeOnly(libs.xbase.lib)
     testImplementation(project(":domain"))
     testImplementation(testFixtures(project(":domain")))
 }

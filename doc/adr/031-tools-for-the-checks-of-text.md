@@ -4,7 +4,7 @@
 
 ### Status
 
-Proposed
+Accepted
 
 ### Date
 
@@ -61,7 +61,8 @@ The third option, because it keeps each check for which another tool or a small 
   so a test function that JUnit skips, such as a private one, fails the run.
 * Models: Gradle takes the library `model-diagram-review` from the releases of model-diagram-review-skill with a version
   of its own in `gradle/libs.versions.toml`. The skills `write-statecharts` and `write-domain-model` are copies of the
-  same release.
+  same release. The library draws the diagrams in the notation of UML and lays out a statechart with ELK. ADR 012
+  names Smetana, which now lays out only the class diagram.
 * TLC is a copy of 1.8.0 in a release of code-slop-skill, because TLC 1.7.4 opens a port on all network addresses during
   a model check.
 * code-slop: `code-slop.toml` is in the root. `install-vendored-copy` writes the copies to `.claude/code-slop/` and to

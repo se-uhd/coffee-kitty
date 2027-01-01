@@ -1,5 +1,6 @@
 @startuml
 !pragma layout smetana
+hide circle
 hide methods
 skinparam classAttributeIconSize 0
 title Domain model of Coffee Kitty
@@ -33,17 +34,17 @@ class Payment {
   amountCents : Number
   note : Text [0..1]
 }
-enum Role {
+enum Role <<enumeration>> {
   USER
   ADMIN
 }
-CoffeeConsumption "1" --> "1" User : user
-CountCorrection "*" --> "1" User : user
-CountCorrection "*" --> "1" User : admin
-CoffeeBean "*" --> "0..1" CoffeeBean : mergedInto
-CoffeeRating "*" --> "1" User : user
-CoffeeRating "*" --> "1" CoffeeBean : bean
-Payment "*" --> "0..1" User : user
+CoffeeConsumption "1" --> "user 1" User
+CountCorrection "*" --> "user 1" User
+CountCorrection "*" --> "admin 1" User
+CoffeeBean "*" --> "mergedInto 0..1" CoffeeBean
+CoffeeRating "*" --> "user 1" User
+CoffeeRating "*" --> "bean 1" CoffeeBean
+Payment "*" --> "user 0..1" User
 legend right
 |= Rule |= Kind |= Result |
 | OneConsumptionPerUser | fact | assumed |

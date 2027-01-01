@@ -1,31 +1,21 @@
 @startuml
-!pragma layout smetana
+!pragma layout elk
 hide empty description
-title Coffee count of a user (FR-3, FR-8, FR-9, FR-13)
-state "A user adds and undoes coffees" as q0 {
-  state "The coffee count is 0" as q0s0
-  state "The coffee count is above 0" as q0p0 {
-    state "A user can undo a coffee" as q0s1
-    state "A user cannot undo a coffee" as q0s2
-  }
-  [*] --> q0s0
-  q0s0 --> q0s1 : ↓ a user adds a coffee
-  q0s1 -up-> q0s0 : ↑ a user undoes their most recent coffee
-  q0s1 --> q0s2 : ↓ a user undoes their most recent coffee\n↓ the grace period of a coffee ends
-  q0s2 -up-> q0s1 : ↑ a user adds a coffee
-  q0s0 -[hidden]-> q0s2
+title Coffee count of a user (FR-3, FR-13)
+state "coffee count is 0" as s0
+state "coffee count is above 0" as p0 {
+  state "user can undo a coffee" as s1
+  state c0 <<choice>>
+  state "user cannot undo a coffee" as s2
 }
-state "An admin corrects the coffee count of a user" as q1 {
-  state "The coffee count is 0" as q1s0
-  state "The coffee count is above 0" as q1p0 {
-    state "A user can undo a coffee" as q1s1
-    state "A user cannot undo a coffee" as q1s2
-  }
-  [*] --> q1s0
-  q1s0 --> q1s2 : ↓ an admin corrects the coffee count of a user
-  q1s1 -up-> q1s0 : ↑ an admin corrects the coffee count of a user
-  q1s1 --> q1s2 : ↓ an admin corrects the coffee count of a user
-  q1s2 -up-> q1s0 : ↑ an admin corrects the coffee count of a user
-}
-caption TLC derived the states and steps from the TLA+ model Consumption.tla.\n↓ and ↑ before a label show whether its arrow points down or up.
+s0 --> s1 : applyDelta(1)
+s1 --> s1 : applyDelta(1)\n[coffee count <\nInt.MAX_VALUE]
+s2 -up-> s1 : applyDelta(1)\n[coffee count <\nInt.MAX_VALUE]
+c0 --> s2 : [else]
+[*] --> s0
+c0 -up-> s0 : [coffee count = 0]
+c0 -up-> s1 : [most recent coffee\nin grace period]
+s1 --> s2 : when most recent coffee\npast grace period
+s1 --> c0 : undo()
+caption TLC derived the states and transitions from the TLA+ model Consumption.tla.\nThe chart does not show every transition between these states.
 @enduml
