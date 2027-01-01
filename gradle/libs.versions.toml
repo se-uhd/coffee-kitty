@@ -6,7 +6,7 @@
 java = "25"
 spring-boot = "4.2.1"
 junit = "6.1.3"
-springdoc = "3.3.0"
+springdoc = "3.3.1"
 mapstruct = "1.6.3"
 # kotlin-logging wraps SLF4J for Kotlin. A log call takes a lambda, which builds the message only when the log level is
 # enabled. `KotlinLogging.logger {}` names the logger after the enclosing class.
@@ -54,7 +54,7 @@ xbase = "2.45.0"
 snakeyaml = "2.7"
 # The mutation testing tool PIT. `pitest-tool` is the version of PIT, `pitest-junit5` is the version of its JUnit
 # plugin, and `pitest-plugin` is the version of the Gradle plugin by solidsoft.
-pitest-tool = "1.31.0"
+pitest-tool = "1.31.1"
 pitest-junit5 = "1.2.3"
 pitest-plugin = "1.19.0"
 # PMD contains the copy-paste detector (CPD), which finds duplicate code.
