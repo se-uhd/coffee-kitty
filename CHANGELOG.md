@@ -55,8 +55,9 @@ This file lists the notable changes of each release of Coffee Kitty in the forma
 
 ### Security
 
-- Tomcat is 11.0.29 instead of the 11.0.27 that Spring Boot 4.2.0 manages (GHSA-hjgg-fgrg-v37h, critical). The app does
-  not use the RewriteValve, which the advisory is about.
+- Spring Boot 4.2.1 manages Tomcat 11.0.30, Hibernate 7.4.18.Final, and the PostgreSQL driver 42.7.15, which fix the
+  advisories of the versions in Spring Boot 4.2.0, such as the critical GHSA-hjgg-fgrg-v37h. `gradle.properties` no
+  longer overrides them.
 
 ## [0.4.2] - 2026-12-10
 
